@@ -1,0 +1,165 @@
+﻿---
+import "../style.css";
+import "../account.css";
+import { auth, notebook } from "../server/accounts.js";
+Astro.response.headers.set("Cache-Control", "private, no-store");
+const session = await auth.api.getSession({ headers: Astro.request.headers });
+const owner = session?.user.id;
+const initial = owner ? notebook(owner) : null;
+const nav = [
+  ["home", "Home"],
+  ["search", "Search"],
+  ["archive", "Archived"],
+  ["tag", "Tags"],
+  ["settings", "Settings"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notes</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body
+    data-owner={owner}
+    data-theme={initial?.theme}
+    style={initial ? { "--font": initial.font } : undefined}
+  >
+    {initial && (
+      <script
+        is:inline
+        type="application/json"
+        id="initial"
+        set:html={JSON.stringify(initial).replaceAll("<", "\\u003c")}
+      ></script>
+    )}
+    <div class="brand-viewport">
+      <aside>
+        <img src="/images/logo.svg" width="95" height="28" alt="Notes" />
+        <div id="side"></div>
+      </aside>
+    </div>
+    <header>
+      <button class="tag-back" data-go="tag">
+        <i class="arrow-left"></i>Go Back
+      </button>
+      <h1></h1>
+      <label id="search">
+        <i class="search"></i>
+        <input
+          type="search"
+          placeholder="Search by title, content, or tags..."
+          aria-label="Search notes"
+        />
+      </label>
+      <button data-go="settings" aria-label="Settings">
+        <i class="settings"></i>
+      </button>
+    </header>
+    <section id="list">
+      <button id="create" class="primary" aria-label="Create New Note">
+        +<span> Create New Note</span>
+      </button>
+      <div class="list-viewport">
+        <div id="items">
+          <div id="entries"></div>
+        </div>
+      </div>
+    </section>
+    <main>
+      <form id="editor" tabindex="-1">
+        <div class="mobile controls">
+          <button type="button" data-back>
+            <i class="arrow-left"></i>Go Back
+          </button>
+          <div id="tools"></div>
+          <button type="reset">Cancel</button>
+          <button>Save Note</button>
+        </div>
+        <textarea
+          rows="1"
+          id="title"
+          required
+          aria-label="Title"
+          placeholder="Enter a title…"
+        ></textarea>
+        <div class="properties">
+          <label>
+            <span>
+              <i class="tag"></i>Tags
+            </span>
+            <textarea
+              rows="1"
+              id="tags"
+              aria-label="Tags"
+              placeholder="Add tags separated by commas (e.g. Work, Planning)"
+            ></textarea>
+          </label>
+          <div id="status">
+            <span>
+              <i class="status"></i>Status
+            </span>
+            Archived
+          </div>
+          <div>
+            <span>
+              <i class="clock"></i>Last edited
+            </span>
+            <time></time>
+          </div>
+        </div>
+        <textarea
+          id="content"
+          aria-label="Note content"
+          required
+          placeholder="Start typing your note here…"
+        ></textarea>
+        <footer>
+          <button class="primary">Save Note</button>
+          <button type="reset">Cancel</button>
+        </footer>
+      </form>
+      <form id="preferences"></form>
+    </main>
+    <section id="actions"></section>
+    <div class="nav-viewport">
+      <nav class="mobile">
+        {nav.map(([id, label]) => (
+          <button data-go={id} aria-label={label}>
+            <i class={id}></i>
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+    <dialog aria-labelledby="dialog-title">
+      <form method="dialog">
+        <article>
+          <div id="badge"></div>
+          <div>
+            <h2 id="dialog-title"></h2>
+            <p></p>
+          </div>
+        </article>
+        <footer>
+          <button value="cancel" autofocus>
+            Cancel
+          </button>
+          <button value="ok" id="confirm"></button>
+        </footer>
+      </form>
+    </dialog>
+    <div role="status" id="toast" hidden>
+      <i class="checkmark"></i>
+      <span></span>
+      <button id="jump"></button>
+      <button aria-label="Dismiss" id="dismiss">
+        <i class="cross"></i>
+      </button>
+    </div>
+    <script src="../app.js"></script>
+  </body>
+</html>

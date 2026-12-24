@@ -1,0 +1,22 @@
+{
+  "name": "note-taking-web-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "npm run build && playwright test",
+    "start": "node dist/server/entry.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.2",
+    "astro": "^7.5.3",
+    "better-auth": "^1.7.32",
+    "motion": "^15.0.3",
+    "nodemailer": "^11.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

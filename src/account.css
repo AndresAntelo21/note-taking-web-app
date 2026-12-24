@@ -1,0 +1,407 @@
+﻿body.auth {
+  --font: Inter;
+  background: var(--soft);
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto;
+  grid-template-areas: none;
+  place-items: center;
+  height: auto;
+  min-height: 100dvh;
+  padding: 24px 16px;
+}
+.account {
+  grid-area: auto;
+  width: min(540px, 100%);
+  padding: 48px;
+  box-shadow:
+    0 8px 24px #0000000d,
+    0 0 0 1px var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  text-align: center;
+  color: var(--muted);
+  overflow: visible;
+}
+.account a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+}
+.account a:hover {
+  text-decoration: underline;
+}
+.account > a:first-child {
+  display: block;
+  width: 95px;
+  height: 36px;
+  margin: 0 auto 16px;
+}
+.account h1 {
+  color: var(--ink);
+  margin: 0 0 8px;
+  white-space: normal;
+}
+.account p {
+  line-height: 18px;
+  color: inherit;
+}
+.fields,
+.password-fields {
+  display: grid;
+  gap: 16px;
+  text-align: left;
+  color: var(--ink);
+  padding-top: 24px;
+}
+.fields label,
+.password-fields label {
+  display: grid;
+  gap: 6px;
+  line-height: 17px;
+  font-weight: 500;
+}
+.fields label > span,
+.secret {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+.fields label a {
+  font-size: 12px;
+  text-decoration: underline;
+  color: var(--muted);
+}
+.fields input,
+.password-fields input {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  height: 44px;
+  padding: 0 16px;
+  font-weight: 400;
+}
+.secret input {
+  padding-right: 48px;
+}
+.secret button {
+  position: absolute;
+  right: 4px;
+  padding: 8px;
+  color: var(--muted);
+}
+.show-password {
+  --icon: url(/images/icon-show-password.svg);
+}
+.hide-password {
+  --icon: url(/images/icon-hide-password.svg);
+}
+.info {
+  --icon: url(/images/icon-info.svg);
+  width: 16px;
+  height: 16px;
+}
+.lock {
+  --icon: url(/images/icon-lock.svg);
+}
+.logout {
+  --icon: url(/images/icon-logout.svg);
+}
+.fields small,
+.password-fields small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 17px;
+}
+.fields .primary {
+  height: 44px;
+  font-size: 16px;
+}
+.fields [role="alert"],
+.password-fields [role="alert"] {
+  margin: 0;
+  color: #e44455;
+}
+[role="alert"]:empty {
+  display: none;
+}
+.social,
+.switch {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.social {
+  padding-top: 24px;
+  line-height: 18px;
+}
+.social button {
+  width: 100%;
+  border: 1px solid var(--border);
+  height: 48px;
+  margin-top: 16px;
+  color: var(--ink);
+  font-size: 16px;
+  gap: 16px;
+}
+
+.google-mark {
+  --icon: url(/images/icon-google.svg);
+  width: 24px;
+  height: 25px;
+}
+#google {
+  gap: 12px;
+}
+#google:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.account > a:last-child {
+  display: block;
+  margin-top: 16px;
+}
+#preferences .password-fields {
+  gap: 24px;
+}
+#preferences .password-fields label {
+  display: grid;
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+  cursor: auto;
+}
+#preferences .password-fields input {
+  width: 100%;
+  height: 44px;
+}
+#preferences .password-fields span {
+  font-size: 14px;
+}
+#preferences .password-fields button.primary {
+  margin: 0 0 0 auto;
+}
+@media (max-width: 600px) {
+  .account {
+    padding: 40px 16px;
+  }
+  .account h1 {
+    font-size: 24px;
+  }
+}
+.account {
+  display: block;
+  min-width: 0;
+}
+body:is([data-screen="login"], [data-screen="signup"])
+  .fields
+  input[type="email"] {
+  height: 42px;
+}
+.switch {
+  line-height: 18px;
+  border-top: 0;
+  box-shadow: inset 0 1px var(--line);
+}
+.social {
+  border-top: 0;
+  box-shadow: inset 0 1px var(--line);
+}
+.fields input:focus-visible,
+.password-fields input:focus-visible {
+  outline: none;
+  border-color: var(--muted);
+  box-shadow: 0 0 0 4px var(--soft);
+}
+.fields input[aria-invalid="true"] {
+  border-color: #fb3748;
+  box-shadow: none;
+}
+.fields #email-error {
+  color: #fb3748;
+}
+
+/* Default sizes for the authentication forms. */
+@media (max-width: 1024px) {
+  body[data-screen="login"] #google {
+    height: 44px;
+  }
+  #preferences .password-fields button.primary {
+    margin-top: -4px;
+  }
+  body[data-theme="dark"] #preferences .password-fields button.primary {
+    margin-top: 0;
+  }
+}
+@media (min-width: 601px) and (max-width: 1024px) and (prefers-color-scheme: light) {
+  .account {
+    width: min(522px, 100%);
+    padding-inline: 32px;
+  }
+}
+@media (max-width: 600px) {
+  body[data-screen="signup"] .account {
+    padding-block: 48px;
+  }
+  body[data-screen="reset"] .account > p {
+    margin-inline: -3px;
+    letter-spacing: -0.26px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  body[data-screen="forgot"] .fields input {
+    height: 42px;
+  }
+  #google {
+    color: #fff;
+    border-color: #525866;
+    letter-spacing: 0.5px;
+  }
+  body[data-screen="login"] #google {
+    height: 43px;
+  }
+  body[data-screen="login"] .google-mark {
+    width: 23px;
+    height: 24px;
+  }
+  body[data-screen="login"] .fields:has([aria-invalid="true"]) + .social {
+    padding-top: 25px;
+  }
+  body[data-screen="login"]
+    .fields:has([aria-invalid="true"])
+    + .social
+    #google {
+    height: 48px;
+  }
+}
+@media (max-width: 600px) and (prefers-color-scheme: dark) {
+  body.auth .account {
+    padding-block: 48px;
+  }
+  body[data-screen="signup"] .social {
+    padding-top: 25px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .account {
+    view-transition-name: account;
+  }
+  .account > a:first-child {
+    view-transition-name: notes-logo;
+  }
+  .account .fields label:first-child {
+    view-transition-name: first-field;
+  }
+  .account .social {
+    view-transition-name: provider;
+  }
+  .account .switch {
+    view-transition-name: account-link;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@media (min-width: 1025px) and (prefers-color-scheme: light) {
+  body[data-screen="login"]
+    .fields:has([aria-invalid="true"])
+    + .social
+    #google {
+    height: 44px;
+  }
+}
+@media (max-width: 600px) and (prefers-color-scheme: light) {
+  body[data-screen="login"] .account:has([aria-invalid="true"]) {
+    padding-block: 48px;
+  }
+}
+
+/* Login variants. Only form controls change the layout, never the link to sign up. */
+@media (prefers-color-scheme: light) {
+  body[data-screen="login"]
+    .fields:has(.secret input[type="text"])
+    + .social
+    #google {
+    height: 44px;
+  }
+}
+@media (max-width: 1024px) and (prefers-color-scheme: light) {
+  body[data-screen="login"]
+    .fields:has(input:focus):not(
+      :has([aria-invalid="true"], .secret input[type="text"])
+    )
+    + .social
+    #google {
+    height: 48px;
+  }
+}
+@media (max-width: 600px) and (prefers-color-scheme: light) {
+  body[data-screen="login"]
+    .account:has(.fields input:focus, .secret input[type="text"]) {
+    padding-block: 48px;
+  }
+}
+@media (min-width: 601px) and (max-width: 1024px) and (prefers-color-scheme: light) {
+  body[data-screen="login"] .account:has(.secret input[type="text"]) {
+    padding-inline: 48px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  body[data-screen="login"]
+    .fields:has(input:focus, .primary:hover, .secret input[type="text"])
+    + .social
+    #google {
+    height: 48px;
+  }
+  body[data-screen="login"] .fields:has(.secret input[type="text"]) + .social {
+    padding-top: 25px;
+  }
+}
+@media (max-width: 600px) and (prefers-color-scheme: dark) {
+  body[data-screen="login"] .fields:has(input:focus, .primary:hover) + .social {
+    padding-top: 25px;
+  }
+}
+@media (min-width: 601px) and (max-width: 1024px) and (prefers-color-scheme: dark) {
+  body[data-screen="login"]
+    .account:has(
+      .fields input:focus,
+      .primary:hover,
+      .secret input[type="text"],
+      [aria-invalid="true"]
+    ) {
+    width: min(504px, 100%);
+    padding-inline: 32px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-screen="login"] .account {
+    transition:
+      width 180ms ease,
+      padding 180ms ease;
+  }
+  body[data-screen="login"] #google {
+    transition: height 180ms ease;
+  }
+  body[data-screen="login"] .social {
+    transition: padding-top 180ms ease;
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.env*
+.verify/
+test-results/
+playwright-report/
+NOTES_DATA_DIR/
+.notes-astro/
+*.sqlite*
+*.db
+*.key
+*.pem
+*.fig
+*.zip
