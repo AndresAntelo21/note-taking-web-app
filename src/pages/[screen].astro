@@ -34,7 +34,7 @@ const login = screen === "login";
   <body class="auth" data-theme="system" data-screen={screen}>
     <main class="account">
       <a
-        href="/" aria-label="Back to notes"
+        href="/?guest=1" aria-label="Back to notes"
       >
         <img width="95" height="28" src="/images/logo.svg" alt="Notes" />
       </a>
@@ -85,7 +85,7 @@ const login = screen === "login";
       </form>
       {(login || screen === "signup") && (
         <>
-          <p>Local account on this browser only. <a href="/">Continue as guest</a></p>
+          <p>Local account on this browser only. <a href="/?guest=1">Continue as guest</a></p>
           <div class="switch">
             {login ? "No account yet?" : "Already have an account?"}{" "}
             <a href={login ? "/signup" : "/login"}>

@@ -15,6 +15,16 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Notes</title>
+    <script is:inline>
+      let signedIn = false;
+      try {
+        signedIn = Boolean(localStorage.getItem("notes-active"));
+      } catch {}
+      if (!signedIn && new URLSearchParams(location.search).get("guest") !== "1") {
+        document.documentElement.hidden = true;
+        location.replace("/login");
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

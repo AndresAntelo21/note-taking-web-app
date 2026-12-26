@@ -18,7 +18,7 @@ async function create(page, name) {
   await expect(page.locator(".card strong").first()).toHaveText(name);
 }
 test("local notes and preferences", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await create(page, "Travel journal");
   await page.reload();
   await expect(page.locator("#title")).toHaveValue("Travel journal");
@@ -40,7 +40,7 @@ for (const width of [768, 375])
   test("responsive " + width, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: width === 768 ? 1024 : 812 });
-    await page.goto("/");
+    await page.goto("/?guest=1");
     await page.click(".card");
     await expect(page.locator("#title")).toBeVisible();
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
@@ -52,7 +52,7 @@ for (const width of [768, 375])
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
   });
 test("protect unsaved edits and respect cancellation", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await page.fill("#title", "Unsaved");
   await page.locator(".card").nth(1).click();
   await expect(page.locator("dialog")).toBeVisible();
@@ -63,7 +63,7 @@ test("protect unsaved edits and respect cancellation", async ({ page }) => {
   await expect(page.locator("#title")).toHaveValue("Japan Travel Planning");
 });
 test("Figma desktop layout and motion settle", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await page.waitForSelector(".card");
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -86,7 +86,7 @@ test("Figma desktop layout and motion settle", async ({ page }) => {
   }
 });
 test("the Notes feather is the favicon", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
     "href",
     "/favicon.svg",
@@ -120,7 +120,7 @@ test("mobile tags, draft and settings match the light frames", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await page.click("nav [data-go=tag]");
   await page.click("#items [data-tag=Dev]");
   await expect(page.locator(".tag-back")).toBeVisible();
@@ -143,7 +143,7 @@ test("mobile lists scroll independently and keep the create button accessible", 
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await page.waitForSelector(".card");
   const scroll = page.locator("#entries");
   await scroll.evaluate((el) => (el.scrollTop = el.scrollHeight));
@@ -160,7 +160,7 @@ test("archived search result and return to mobile results", async ({
 }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await page.click("nav [data-go=settings]");
   await page.click("[data-setting=color]");
   await page.click("[value=dark]");
@@ -185,7 +185,7 @@ test("desktop dialog and settings actions align to whole pixels", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await page.waitForSelector(".card");
   await page.evaluate(() => document.fonts.ready);
   await page.click("#actions [data-action=delete]");
@@ -213,7 +213,7 @@ test("keeps existing notes and settings across reloads without server requests",
     if (["fetch", "xhr"].includes(request.resourceType()))
       requests.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await page.evaluate(() =>
     localStorage.setItem(
       "notes-v1",
@@ -251,7 +251,7 @@ test("keeps existing notes and settings across reloads without server requests",
   expect(requests).toEqual([]);
 });
 test("local signup, logout and login keep guest notes separate", async ({page}) => {
-  await page.goto("/");
+  await page.goto("/?guest=1");
   await create(page, "Guest only");
   async function settings(action) {
     await page.click("header [data-go=settings]");
@@ -274,6 +274,14 @@ test("local signup, logout and login keep guest notes separate", async ({page}) 
   await expect(page.locator(".card strong").first()).toHaveText("Account only");
   await page.reload();
   await settings("logout");
-  await page.click("a[href='/'] img");
+  await page.getByText("Continue as guest").click();
   await expect(page.locator(".card strong").first()).toHaveText("Guest only");
+});
+
+test("visitors see login first and can explicitly choose guest mode", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login\/?$/);
+  await expect(page.getByRole("heading", { name: "Welcome to Notes" })).toBeVisible();
+  await page.getByText("Continue as guest").click();
+  await expect(page.locator("#create")).toBeVisible();
 });
