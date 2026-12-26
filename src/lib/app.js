@@ -1,3 +1,7 @@
+import { escape, icon, date, row } from "./render.js";
+import { filterNotes } from "./selectors.js";
+import { bindNavigation } from "./navigation.js";
+import { notebookKey, loadNotebook, saveNotebook } from "./storage.js";
 import "../styles/account.css";
 import { sessionKey } from "./client.js";
 import { reveal, revealList, dismiss } from "./motion.js";
@@ -11,21 +15,6 @@ const body = document.body,
 const title = $("#title"),
   tags = $("#tags"),
   content = $("#content");
-const escape = (s) =>
-  s
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-const icon = (name) => '<i class="' + name + '"></i>';
-const date = (n) =>
-  new Date(n.lastEdited)
-    .toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })
-    .replace("Sept", "Sep");
 let notes = seed.notes,
   theme = "light",
   font = "Inter",
@@ -34,15 +23,13 @@ let notes = seed.notes,
   current,
   setting = "color",
   timer;
-let owner;
-try { owner = localStorage.getItem(sessionKey); } catch {}
-const storageKey = "notes-v1:" + owner;
 window.addEventListener("storage", (event) => {
   if (!event.key || event.key === sessionKey) location.reload();
 });
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) location.reload();
 });
+let storageKey;
 let failed = false;
 function notify(text) {
   const toast = $("#toast");
@@ -62,31 +49,14 @@ function notify(text) {
   timer = setTimeout(() => dismiss(toast), 3500);
 }
 try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved) {
-    if (
-      !Array.isArray(saved.notes) ||
-      !saved.notes.every(
-        (n) =>
-          n &&
-          typeof n.title === "string" &&
-          typeof n.content === "string" &&
-          Array.isArray(n.tags) &&
-          n.tags.every((t) => typeof t === "string"),
-      )
-    )
-      throw new Error("Invalid notes");
-    notes = saved.notes;
-    if (["light", "dark", "system"].includes(saved.theme)) theme = saved.theme;
-    if (["Inter", "NotoSerif", "SourceCodePro"].includes(saved.font))
-      font = saved.font;
-  }
+  storageKey = notebookKey();
+  ({ notes, theme, font } = loadNotebook(storageKey, { notes, theme, font }));
 } catch {
   notify("Unable to read saved notes.");
 }
 function persist(message) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ notes, theme, font }));
+    saveNotebook(storageKey, { notes, theme, font });
     failed = false;
     notify(message);
   } catch {
@@ -155,19 +125,7 @@ prefs.onsubmit = (e) => {
   apply();
   persist("Settings updated successfully!");
 };
-function row(id, label, active, attr = "data-go", value = id) {
-  return `<button ${attr}="${escape(value)}" class="row ${active ? "active" : ""}">${icon(id)}${escape(label)}${active ? icon("chevron-right") : ""}</button>`;
-}
-function visible() {
-  const q = search.value.trim().toLowerCase();
-  return notes.filter((n) =>
-    mode === "search"
-      ? [n.title, n.content, ...n.tags].some((v) => v.toLowerCase().includes(q))
-      : mode === "tag"
-        ? n.tags.includes(tag)
-        : n.isArchived === (mode === "archive"),
-  );
-}
+const visible = () => filterNotes(notes, mode, tag, search.value);
 function render() {
   const settings = mode === "settings",
     browsing = mode === "tags";
@@ -434,19 +392,7 @@ function action(id) {
   dialog.showModal();
   reveal(dialog, "dialog");
 }
-body.addEventListener("click", (e) => {
-  const button = e.target.closest("button");
-  if (!button || button.closest("dialog")) return;
-  const b = button.dataset;
-  if (
-    !button.matches(
-      "#create,.inline-create,[data-go],[data-tag],[data-note],[data-setting],[data-back],[data-action]",
-    )
-  )
-    return;
-  if (dirty()) return confirmDiscard(() => navigate(button, b));
-  navigate(button, b);
-});
+bindNavigation(body, { dirty, confirmDiscard, navigate });
 function navigate(button, b) {
   if (button.matches("#create,.inline-create")) return createNote();
   if (b.go) {
