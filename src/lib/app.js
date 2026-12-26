@@ -1,4 +1,4 @@
-import "./account.css";
+import "../styles/account.css";
 import { sessionKey } from "./client.js";
 import { reveal, revealList, dismiss } from "./motion.js";
 import seed from "./data.json";

@@ -1,6 +1,6 @@
 ﻿---
-import "../style.css";
-import "../account.css";
+import "../styles/style.css";
+import "../styles/account.css";
 export function getStaticPaths() { return ["login", "signup"].map(screen => ({params: {screen}})); }
 const screens = {
   login: ["Welcome to Notes", "Please log in to continue", "Login"],
@@ -94,7 +94,7 @@ const login = screen === "login";
       )}
     </main>
     <script>
-      import { account, bindPasswords } from "../client.js";
+      import { account, bindPasswords } from "../lib/client.js";
 
       const form = document.querySelector("form"),
         error = document.querySelector("[role=alert]"),
