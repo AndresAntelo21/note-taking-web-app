@@ -52,18 +52,17 @@ const login = screen === "login";
               aria-describedby="email-error"
               pattern=".+@.+[.].+"
             />
-            <small id="email-error" hidden>
+            <small class="email-error" id="email-error" hidden>
               <i class="info"></i>Please enter a valid email address.
             </small>
           </label>
-        <label>
-                <span>
-                  Password</span>
+        <div class="password-group">
+                <label for="password">Password</label>
                 <span class="secret">
                   <input
                     type="password"
                     required
-                    name="password" aria-describedby="password-error"
+                    id="password" name="password" aria-describedby="password-error"
                     autocomplete={login ? "current-password" : "new-password"}
                     minlength="8"
                   />
@@ -76,7 +75,7 @@ const login = screen === "login";
                     <i class="info"></i>At least 8 characters
                   </small>
                 )}
-              </label>
+              </div>
         <p id="password-error" role="alert"></p>
         <button class="primary">
           {action}

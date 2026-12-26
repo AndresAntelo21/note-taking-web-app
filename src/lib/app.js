@@ -158,9 +158,11 @@ function render() {
     tagRows;
   document
     .querySelectorAll("nav button")
-    .forEach((b) =>
-      b.classList.toggle("active", b.dataset.go === (browsing ? "tag" : mode)),
-    );
+    .forEach((button) => {
+      const active = button.dataset.go === (browsing ? "tag" : mode);
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-current", String(active));
+    });
   $("#create").hidden = settings;
   prefs.hidden = !settings;
   editor.hidden =
@@ -207,7 +209,7 @@ function render() {
     (visible()
       .map(
         (n) =>
-          `<button class="card ${current === n ? "selected" : ""}" data-note="${notes.indexOf(n)}"><strong>${escape(n.title)}</strong>${n.tags.length ? "<span>" + n.tags.map((t) => "<small>" + escape(t) + "</small>").join("") + "</span>" : ""}<time>${date(n)}</time></button>`,
+          `<button aria-current="${current === n}" class="card ${current === n ? "selected" : ""}" data-note="${notes.indexOf(n)}"><strong>${escape(n.title)}</strong>${n.tags.length ? "<span>" + n.tags.map((t) => "<small>" + escape(t) + "</small>").join("") + "</span>" : ""}<time>${date(n)}</time></button>`,
       )
       .join("") ||
       (draft

@@ -14,5 +14,5 @@ export const date = (n) =>
     })
     .replace("Sept", "Sep");
 export function row(id, label, active, attr = "data-go", value = id) {
-  return `<button ${attr}="${escape(value)}" class="row ${active ? "active" : ""}">${icon(id)}${escape(label)}${active ? icon("chevron-right") : ""}</button>`;
+  return `<button aria-current="${active}" ${attr}="${escape(value)}" class="row ${active ? "active" : ""}">${icon(id)}${escape(label)}${active ? icon("chevron-right") : ""}</button>`;
 }

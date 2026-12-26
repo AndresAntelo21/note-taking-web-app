@@ -51,7 +51,7 @@ const nav = [
         <i class="settings"></i>
       </button>
     </header>
-    <section id="list" class="notes-panel">
+    <section aria-label="Notebook" id="list" class="notes-panel">
       <button id="create" class="create-note primary" aria-label="Create New Note">
         +<span> Create New Note</span>
       </button>
@@ -62,7 +62,7 @@ const nav = [
       </div>
     </section>
     <main>
-      <form id="editor" class="note-editor" tabindex="-1">
+      <form aria-label="Note editor" id="editor" class="note-editor" tabindex="-1">
         <div class="mobile controls">
           <button type="button" data-back>
             <i class="arrow-left"></i>Go Back
@@ -118,7 +118,7 @@ const nav = [
     </main>
     <section id="actions" class="note-actions"></section>
     <div class="nav-viewport">
-      <nav class="mobile">
+      <nav class="mobile" aria-label="Main">
         {nav.map(([id, label]) => (
           <button data-go={id} aria-label={label}>
             <i class={id}></i>
@@ -127,13 +127,13 @@ const nav = [
         ))}
       </nav>
     </div>
-    <dialog aria-labelledby="dialog-title">
+    <dialog aria-labelledby="dialog-title" aria-describedby="dialog-description">
       <form method="dialog">
         <article>
-          <div id="badge"></div>
+          <div id="badge" class="dialog-badge"></div>
           <div>
             <h2 id="dialog-title"></h2>
-            <p></p>
+            <p id="dialog-description"></p>
           </div>
         </article>
         <footer>
@@ -147,7 +147,7 @@ const nav = [
     <div role="status" id="toast" class="notification" hidden>
       <i class="checkmark"></i>
       <span></span>
-      <button id="jump"></button>
+      <button id="jump" class="toast-link"></button>
       <button aria-label="Dismiss" id="dismiss">
         <i class="cross"></i>
       </button>
