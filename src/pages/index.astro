@@ -31,7 +31,7 @@ const nav = [
     <div class="brand-viewport">
       <aside>
         <img src="/images/logo.svg" width="95" height="28" alt="Notes" />
-        <div id="side"></div>
+        <div id="side" class="sidebar-links"></div>
       </aside>
     </div>
     <header class="flex items-center gap-4 px-8">
@@ -39,7 +39,7 @@ const nav = [
         <i class="arrow-left"></i>Go Back
       </button>
       <h1></h1>
-      <label id="search" class="flex items-center gap-2">
+      <label id="search" class="search-box flex items-center gap-2">
         <i class="search"></i>
         <input
           type="search"
@@ -51,29 +51,29 @@ const nav = [
         <i class="settings"></i>
       </button>
     </header>
-    <section id="list">
-      <button id="create" class="primary" aria-label="Create New Note">
+    <section id="list" class="notes-panel">
+      <button id="create" class="create-note primary" aria-label="Create New Note">
         +<span> Create New Note</span>
       </button>
       <div class="list-viewport">
-        <div id="items">
-          <div id="entries"></div>
+        <div id="items" class="list-body">
+          <div id="entries" class="list-entries"></div>
         </div>
       </div>
     </section>
     <main>
-      <form id="editor" tabindex="-1">
+      <form id="editor" class="note-editor" tabindex="-1">
         <div class="mobile controls">
           <button type="button" data-back>
             <i class="arrow-left"></i>Go Back
           </button>
-          <div id="tools"></div>
+          <div id="tools" class="note-tools"></div>
           <button type="reset">Cancel</button>
           <button>Save Note</button>
         </div>
         <textarea
           rows="1"
-          id="title"
+          id="title" class="note-title"
           required
           aria-label="Title"
           placeholder="Enter a title…"
@@ -85,12 +85,12 @@ const nav = [
             </span>
             <textarea
               rows="1"
-              id="tags"
+              id="tags" class="note-tags"
               aria-label="Tags"
               placeholder="Add tags separated by commas (e.g. Work, Planning)"
             ></textarea>
           </label>
-          <div id="status">
+          <div id="status" class="note-status">
             <span>
               <i class="status"></i>Status
             </span>
@@ -104,7 +104,7 @@ const nav = [
           </div>
         </div>
         <textarea
-          id="content"
+          id="content" class="note-content"
           aria-label="Note content"
           required
           placeholder="Start typing your note here…"
@@ -114,9 +114,9 @@ const nav = [
           <button type="reset">Cancel</button>
         </footer>
       </form>
-      <form id="preferences"></form>
+      <form id="preferences" class="preferences-panel"></form>
     </main>
-    <section id="actions"></section>
+    <section id="actions" class="note-actions"></section>
     <div class="nav-viewport">
       <nav class="mobile">
         {nav.map(([id, label]) => (
@@ -144,7 +144,7 @@ const nav = [
         </footer>
       </form>
     </dialog>
-    <div role="status" id="toast" hidden>
+    <div role="status" id="toast" class="notification" hidden>
       <i class="checkmark"></i>
       <span></span>
       <button id="jump"></button>

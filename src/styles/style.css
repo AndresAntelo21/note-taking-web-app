@@ -12,16 +12,19 @@
   font-family: Inter;
   src: url(/fonts/Inter.ttf);
   font-weight: 100 900;
+  font-display: swap;
 }
 @font-face {
   font-family: NotoSerif;
   src: url(/fonts/NotoSerif.ttf);
   font-weight: 100 900;
+  font-display: swap;
 }
 @font-face {
   font-family: SourceCodePro;
   src: url(/fonts/SourceCodePro.ttf);
   font-weight: 100 900;
+  font-display: swap;
 }
 * {
   box-sizing: border-box;
@@ -189,9 +192,9 @@ i.chevron-right {
   --icon: url(/images/icon-chevron-right.svg);
 }
 aside,
-#list,
+.notes-panel,
 main:where(:not(.account)),
-#actions {
+.note-actions {
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
@@ -212,14 +215,14 @@ body[data-theme="dark"] img {
 img {
   display: block;
 }
-#side .row {
+.sidebar-links .row {
   color: var(--nav-ink, var(--ink));
 }
-#side .row.active {
+.sidebar-links .row.active {
   background: var(--nav-active, var(--soft));
   color: var(--ink);
 }
-#side {
+.sidebar-links {
   margin-top: 28px;
 }
 .row {
@@ -253,7 +256,7 @@ header {
   box-shadow: inset 0 -1px var(--line);
 }
 h1,
-#title {
+.note-title {
   font-size: 24px;
   font-weight: 700;
   line-height: 29px;
@@ -266,19 +269,19 @@ h1 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#search {
+.search-box {
   color: var(--weak);
   padding: 11px 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
   flex: 0 0 300px;
 }
-#search input {
+.search-box input {
   width: 100%;
   color: var(--ink);
   outline: none;
 }
-#search:focus-within {
+.search-box:focus-within {
   box-shadow: 0 0 0 3px var(--line);
   border-color: var(--muted);
 }
@@ -290,12 +293,12 @@ header button i {
   width: 24px;
   height: 24px;
 }
-#list {
+.notes-panel {
   grid-area: list;
   border-right: 1px solid var(--line);
   padding: 20px 15px 20px 32px;
 }
-#create {
+.create-note {
   @apply w-full mb-4 gap-1;
 }
 .card {
@@ -312,12 +315,6 @@ header button i {
   right: 0;
   height: 1px;
   background: var(--line);
-}
-@media (min-width: 1025px) {
-  .card.selected + .card,
-  .card + .card.selected {
-    margin-top: 4px;
-  }
 }
 .card.selected + .card:before,
 .card.selected:before {
@@ -362,7 +359,7 @@ p {
 main {
   grid-area: main;
 }
-#editor {
+.note-editor {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -370,7 +367,7 @@ main {
   height: 100%;
   min-height: 380px;
 }
-#title {
+.note-title {
   flex: none;
   resize: none;
   field-sizing: content;
@@ -383,7 +380,7 @@ main {
   gap: 8px;
   color: var(--muted);
 }
-.properties #tags {
+.properties .note-tags {
   color: var(--ink);
 }
 .properties > * {
@@ -402,13 +399,13 @@ main {
   width: 16px;
   height: 16px;
 }
-.properties #tags {
+.properties .note-tags {
   resize: none;
   field-sizing: content;
   line-height: 18px;
   max-height: 72px;
 }
-#content {
+.note-content {
   flex: 1;
   line-height: 19px;
   letter-spacing: -0.21px;
@@ -424,12 +421,12 @@ footer {
 footer button[type="reset"] {
   color: var(--muted);
 }
-#actions {
+.note-actions {
   grid-area: actions;
   padding: 20px 32px 20px 15px;
   border-left: 1px solid var(--line);
 }
-#actions button {
+.note-actions button {
   width: 100%;
   justify-content: start;
   border: 1px solid var(--border);
@@ -439,19 +436,19 @@ footer button[type="reset"] {
 body[data-mode="settings"] main {
   grid-column: 3/-1;
 }
-body[data-mode="settings"] #actions {
+body[data-mode="settings"] .note-actions {
   display: none;
 }
-#preferences {
+.preferences-panel {
   max-width: 592px;
   padding: 32px;
 }
-#preferences p,
+.preferences-panel p,
 dialog p {
   margin: 6px 0 24px;
   line-height: 18px;
 }
-#preferences label {
+.preferences-panel label {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -461,25 +458,25 @@ dialog p {
   margin-bottom: 16px;
   cursor: pointer;
 }
-#preferences label:has(:checked),
-#preferences label:hover {
+.preferences-panel label:has(:checked),
+.preferences-panel label:hover {
   background: var(--soft);
 }
-#preferences span {
+.preferences-panel span {
   flex: 1;
   font-size: 12px;
 }
-#preferences strong {
+.preferences-panel strong {
   display: block;
   font-size: 14px;
   margin-bottom: 4px;
 }
-#preferences input {
+.preferences-panel input {
   accent-color: var(--blue);
   width: 16px;
   height: 16px;
 }
-#preferences b,
+.preferences-panel b,
 #badge {
   display: grid;
   place-items: center;
@@ -519,31 +516,31 @@ dialog footer {
   justify-content: end;
 }
 
-#preferences p {
+.preferences-panel p {
   margin-top: 11px;
 }
-#preferences .primary {
+.preferences-panel .primary {
   margin-top: 24px;
 }
-#preferences input {
+.preferences-panel input {
   margin: 0;
 }
-#preferences strong {
+.preferences-panel strong {
   line-height: 17px;
   margin-bottom: 6px;
 }
 body[data-mode="settings"] {
   grid-template-columns: 272px 258px minmax(0, 1fr) 0;
 }
-#preferences .primary {
+.preferences-panel .primary {
   min-width: 132px;
   margin-left: auto;
 }
-#items [data-setting] {
+.list-body [data-setting] {
   padding: 8px;
   margin-bottom: 8px;
 }
-#toast {
+.notification {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -560,14 +557,14 @@ body[data-mode="settings"] {
   width: min(390px, 90%);
   z-index: 3;
 }
-#toast span {
+.notification span {
   flex: 1;
 }
-#toast i {
+.notification i {
   width: 16px;
   height: 16px;
 }
-#toast button {
+.notification button {
   padding: 0;
   font-size: 12px;
   line-height: 14px;
@@ -582,15 +579,122 @@ body[data-mode="settings"] {
 .cross {
   --icon: url(/images/icon-cross.svg);
 }
+.plus {
+  --icon: url(/images/icon-plus.svg);
+}
+.tag-back {
+  display: none;
+}
+h1 span {
+  color: var(--muted);
+}
+.list-body p {
+  line-height: 18px;
+}
+.inline-create {
+  display: inline;
+  padding: 0;
+  text-decoration: underline;
+  font: inherit;
+}
+.draft {
+  border-radius: 8px;
+  display: flex;
+}
+.empty {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.preferences-panel input[type="radio"] {
+  appearance: none;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: pointer;
+}
+.preferences-panel input[type="radio"]:checked {
+  border: 4px solid var(--blue);
+}
+.preferences-panel label:hover {
+  border-color: var(--border);
+}
+.note-editor :is(input, textarea)::placeholder {
+  color: var(--weak);
+  opacity: 1;
+}
+.note-editor .note-title::placeholder {
+  color: var(--ink);
+}
+.note-editor .note-title:focus-visible,
+.note-editor .note-content:focus-visible {
+  outline: none;
+}
+.note-editor .note-content:focus-visible {
+  border-top-color: var(--border);
+}
+.note-editor .note-title:focus-visible {
+  box-shadow: 0 1px var(--line);
+}
+.search-box:focus-within {
+  outline: 1px solid var(--muted);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 4px var(--soft);
+}
+dialog {
+  max-width: calc(100vw - 32px);
+}
+.note-tags {
+  min-width: 0;
+  width: 100%;
+  display: block;
+}
+.note-tags:focus-visible {
+  outline: 1px solid var(--border);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.brand-viewport,
+.nav-viewport {
+  display: contents;
+}
+/* The narrow tablet artboards crop the 768px bar. Keep the controls inside its safe area. */
+
+i.info {
+  --icon: url(/images/icon-info.svg);
+}
+
+@media (min-width: 1025px) {
+  .card.selected + .card,
+  .card + .card.selected {
+    margin-top: 4px;
+  }
+  body[data-mode="settings"] {
+    overflow: clip;
+  }
+  body[data-mode="settings"] .notes-panel {
+    height: calc(100% + 1px);
+  }
+  body[data-theme="dark"] .note-editor .note-status:not([hidden]) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 1250px) and (min-width: 1025px) {
   body:where(:not(.auth)) {
     grid-template-columns: 220px 260px minmax(0, 1fr) 198px;
   }
-  #actions,
-  #list {
+  .note-actions,
+  .notes-panel {
     padding-inline: 12px;
   }
 }
+
 @media (max-width: 1024px) {
   body:where(:not(.auth)) {
     --pad: 32px;
@@ -606,15 +710,15 @@ body[data-mode="settings"] {
     flex: none;
     border: 0;
   }
-  #side,
-  #actions,
+  .sidebar-links,
+  .note-actions,
   header button,
-  #search,
+  .search-box,
   main,
-  #editor footer,
+  .note-editor footer,
   nav span[hidden],
   body.detail header,
-  body.detail #list {
+  body.detail .notes-panel {
     display: none;
   }
   header,
@@ -629,11 +733,11 @@ body[data-mode="settings"] {
     flex-direction: column;
     align-items: stretch;
   }
-  body[data-mode="search"] #search {
+  body[data-mode="search"] .search-box {
     display: flex;
     flex: auto;
   }
-  #list,
+  .notes-panel,
   body.detail main {
     display: block;
     flex: 1;
@@ -644,7 +748,7 @@ body[data-mode="settings"] {
   body.detail main {
     padding: 0;
   }
-  #editor {
+  .note-editor {
     padding: 24px var(--pad);
   }
   header {
@@ -655,7 +759,7 @@ body[data-mode="settings"] {
     height: 18px;
   }
   .controls,
-  #tools {
+  .note-tools {
     display: flex;
     align-items: center;
     gap: 16px;
@@ -665,7 +769,7 @@ body[data-mode="settings"] {
     padding-bottom: 15px;
   }
   .controls button,
-  #preferences .mobile {
+  .preferences-panel .mobile {
     padding: 0;
     line-height: 18px;
     color: var(--muted);
@@ -675,10 +779,10 @@ body[data-mode="settings"] {
   .controls > button:last-child {
     color: var(--blue);
   }
-  #tools {
+  .note-tools {
     margin-left: auto;
   }
-  #create {
+  .create-note {
     position: fixed;
     bottom: 106px;
     right: 35px;
@@ -690,7 +794,7 @@ body[data-mode="settings"] {
     z-index: 1;
     box-shadow: 0 5px 14px #0002;
   }
-  #create span {
+  .create-note span {
     display: none;
   }
   .card.selected,
@@ -709,7 +813,8 @@ body[data-mode="settings"] {
     padding: 12px var(--pad);
     background: var(--bg);
     box-shadow: 0 -4px 12px #0001;
-    border-top: 1px solid var(--line);
+    border: 0;
+    justify-content: space-between;
   }
   nav button {
     flex: 1;
@@ -718,6 +823,7 @@ body[data-mode="settings"] {
     padding: 4px;
     font-size: 12px;
     color: var(--muted);
+    line-height: 14px;
   }
   nav i {
     width: 24px;
@@ -728,177 +834,23 @@ body[data-mode="settings"] {
     color: var(--blue);
   }
 
-  #preferences {
+  .preferences-panel {
     padding: 20px var(--pad);
     margin: auto;
   }
-  #preferences .mobile {
+  .preferences-panel .mobile {
     margin-bottom: 20px;
   }
-}
-@media (max-width: 600px) {
-  body {
-    --pad: 16px;
-  }
-  aside {
-    padding-block: 13px;
-  }
-  header {
-    padding-block: 20px 16px;
-  }
-  nav span {
-    display: none;
-  }
-  nav {
-    gap: 0;
-    padding-block: 12px;
-  }
-  #create {
-    width: 48px;
-    height: 48px;
-    bottom: 72px;
-    right: 16px;
-    font-size: 24px;
-  }
-  .controls,
-  #tools {
-    gap: 16px;
-  }
-  #editor {
-    gap: 12px;
-    padding-block: 20px;
-  }
-  .controls {
-    padding-bottom: 11px;
-  }
-  #content {
-    padding-block: 12px;
+  .note-content {
     border-bottom: 0;
   }
-  .properties {
-    gap: 4px;
-  }
-
-  .properties > * {
-    min-height: 24px;
-    grid-template-columns: 115px 1fr;
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 1024px) {
-  nav {
-    border: 0;
-    justify-content: space-between;
-  }
-  nav button {
-    line-height: 14px;
-  }
-  #content {
-    border-bottom: 0;
-  }
-}
-@media (min-width: 601px) and (max-width: 1024px) {
-  nav button {
-    flex: 0 0 80px;
-    position: relative;
-  }
-  nav button + button:before {
-    content: "";
-    position: absolute;
-    left: calc((464px - 100vw) / 8 - 0.5px);
-    height: 50px;
-    width: 1px;
-    background: var(--line);
-  }
-}
-@media (max-width: 600px) {
-  nav button {
-    border-radius: 4px;
-  }
-}
-
-@media (max-width: 1024px) {
-  #toast {
+  .notification {
     right: 32px;
     bottom: 106px;
   }
-  body:not(.detail) #toast {
+  body:not(.detail) .notification {
     bottom: 184px;
   }
-}
-@media (max-width: 600px) {
-  #toast {
-    right: 16px;
-    bottom: 76px;
-    width: min(274px, 90%);
-  }
-  body:not(.detail) #toast {
-    bottom: 136px;
-  }
-}
-.plus {
-  --icon: url(/images/icon-plus.svg);
-}
-.tag-back {
-  display: none;
-}
-h1 span {
-  color: var(--muted);
-}
-#items p {
-  line-height: 18px;
-}
-.inline-create {
-  display: inline;
-  padding: 0;
-  text-decoration: underline;
-  font: inherit;
-}
-.draft {
-  border-radius: 8px;
-  display: flex;
-}
-.empty {
-  border: 0;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-#preferences input[type="radio"] {
-  appearance: none;
-  border: 2px solid var(--border);
-  border-radius: 50%;
-  background: var(--bg);
-  cursor: pointer;
-}
-#preferences input[type="radio"]:checked {
-  border: 4px solid var(--blue);
-}
-#preferences label:hover {
-  border-color: var(--border);
-}
-#editor :is(input, textarea)::placeholder {
-  color: var(--weak);
-  opacity: 1;
-}
-#editor #title::placeholder {
-  color: var(--ink);
-}
-#editor #title:focus-visible,
-#editor #content:focus-visible {
-  outline: none;
-}
-#editor #content:focus-visible {
-  border-top-color: var(--border);
-}
-#editor #title:focus-visible {
-  box-shadow: 0 1px var(--line);
-}
-#search:focus-within {
-  outline: 1px solid var(--muted);
-  outline-offset: -1px;
-  box-shadow: 0 0 0 4px var(--soft);
-}
-@media (max-width: 1024px) {
   body[data-mode="tag"] header {
     flex-direction: column;
     align-items: stretch;
@@ -926,18 +878,18 @@ h1 span {
     font-size: 24px;
     line-height: 29px;
   }
-  body[data-mode="search"] #search:focus-within {
+  body[data-mode="search"] .search-box:focus-within {
     margin: 4px;
   }
-  body[data-mode="tags"] #items .row {
+  body[data-mode="tags"] .list-body .row {
     padding-inline: 0;
     position: relative;
     margin-bottom: 9px;
   }
-  body[data-mode="tags"] #items .row:last-child {
+  body[data-mode="tags"] .list-body .row:last-child {
     margin-bottom: 0;
   }
-  body[data-mode="tags"] #items .row + .row::before {
+  body[data-mode="tags"] .list-body .row + .row::before {
     content: "";
     position: absolute;
     inset: -5px 0 auto;
@@ -947,104 +899,255 @@ h1 span {
   body[data-mode="settings"] header {
     padding-top: 24px;
   }
-  body[data-mode="settings"] #items .row {
+  body[data-mode="settings"] .list-body .row {
     padding-inline: 0;
   }
-  body[data-mode="settings"] #items .chevron-right {
+  body[data-mode="settings"] .list-body .chevron-right {
     display: none;
   }
-  #preferences {
+  .preferences-panel {
     padding: 24px var(--pad);
     max-width: none;
   }
-  #preferences .mobile {
+  .preferences-panel .mobile {
     margin-bottom: 12px;
     line-height: 20px;
   }
-  #preferences h2 {
+  .preferences-panel h2 {
     font-size: 24px;
     line-height: 29px;
     letter-spacing: -0.5px;
     font-weight: 700;
   }
-  #preferences p {
+  .preferences-panel p {
     margin: 8px 0 20px;
   }
-  #preferences .primary {
+  .preferences-panel .primary {
     margin-top: 20px;
   }
-  #preferences > label span {
+  .preferences-panel > label span {
     min-width: 0;
   }
   dialog {
     width: min(440px, calc(100vw - 32px));
   }
-}
-@media (max-width: 600px) {
-  body[data-mode="archive"] header {
-    padding-bottom: 8px;
-  }
-  #preferences > label {
-    gap: 12px;
-  }
-  .controls,
-  #tools {
-    gap: clamp(6px, 4.27vw, 16px);
-  }
-}
-dialog {
-  max-width: calc(100vw - 32px);
-}
-#tags {
-  min-width: 0;
-  width: 100%;
-  display: block;
-}
-#tags:focus-visible {
-  outline: 1px solid var(--border);
-  outline-offset: 3px;
-  border-radius: 3px;
-}
-@media (max-width: 1024px) {
   header h1 {
     width: 100%;
     min-width: 0;
   }
-  #items {
+  .list-body {
     display: flow-root;
+    height: 100%;
   }
-  body[data-mode="settings"] #items .row.active i {
+  body[data-mode="settings"] .list-body .row.active i {
     color: inherit;
   }
-  body[data-mode="search"] #search:focus-within {
+  body[data-mode="search"] .search-box:focus-within {
     margin: 0;
   }
-  body[data-mode="search"] #search:has(input:placeholder-shown) {
+  body[data-mode="search"] .search-box:has(input:placeholder-shown) {
     margin: 4px;
   }
   body[data-mode="archive"]:has(.empty) header {
     padding-bottom: 16px;
   }
-  body[data-theme="dark"] #preferences p {
+  body[data-theme="dark"] .preferences-panel p {
     margin-bottom: 24px;
   }
-  body[data-theme="dark"] #preferences > .primary {
+  body[data-theme="dark"] .preferences-panel > .primary {
     margin-top: 24px;
   }
   body[data-theme="dark"] .tag-back {
     line-height: 20px;
   }
+  body.detail:has(dialog[open][data-action]) .note-editor .controls {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 74px;
+    padding: 12px var(--pad);
+    background: var(--soft);
+    border: 0;
+  }
+  body.detail:has(dialog[open][data-action]) .note-editor {
+    padding-inline: 24px;
+  }
+  .notes-panel {
+    padding-bottom: 0;
+    min-height: 0;
+    overflow: clip;
+  }
+  .list-viewport {
+    height: 100%;
+    overflow: clip;
+  }
+  .list-entries {
+    height: 100%;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+    padding-bottom: 88px;
+  }
+  body[data-mode="tags"] .list-entries {
+    height: auto;
+    max-height: 100%;
+    padding-bottom: 0;
+  }
+  body[data-mode="settings"] .list-entries {
+    padding-bottom: 16px;
+  }
+  body.detail .list-viewport {
+    display: none;
+  }
+  body[data-theme="light"]:has(.notification[data-archived]:not([hidden]))
+    .note-editor
+    .note-status {
+    display: none;
+  }
+  body[data-theme="light"]:has(.notification[data-archived]:not([hidden]))
+    .properties {
+    gap: 8px;
+  }
 }
+
 @media (min-width: 601px) and (max-width: 1024px) {
-  body[data-theme="light"][data-mode="search"] #search:focus-within {
+  nav button {
+    flex: 0 0 80px;
+    position: relative;
+  }
+  nav button + button:before {
+    content: "";
+    position: absolute;
+    left: calc((464px - 100vw) / 8 - 0.5px);
+    height: 50px;
+    width: 1px;
+    background: var(--line);
+  }
+  body[data-theme="light"][data-mode="search"] .search-box:focus-within {
     margin: 4px;
   }
+  body[data-theme="dark"] .note-editor,
+  .note-editor:has(.note-title:placeholder-shown) {
+    padding-top: 20px;
+  }
+  body[data-theme="light"] .properties:has(.note-status:not([hidden])) {
+    gap: 6px;
+  }
+  body[data-theme="dark"] .note-editor {
+    padding-inline: 24px;
+  }
+  body[data-theme="dark"].detail .notification {
+    right: 47px;
+  }
+  body[data-theme="light"].detail:has(dialog[open][data-action]) .note-editor {
+    padding-inline: 32px;
+    max-width: 744px;
+  }
+  body[data-theme="dark"][data-mode="search"]:has(.empty) :is(header, .notes-panel) {
+    padding-right: max(32px, calc(100% - 712px));
+  }
+  body[data-theme="light"] dialog[data-action="archive"] {
+    margin-inline-start: max(16px, calc((min(100%, 744px) - 440px) / 2));
+  }
+  body[data-theme="light"]:has(.notification[data-archived]:not([hidden]))
+    .note-editor
+    .controls {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 74px;
+    padding: 12px var(--pad);
+    background: var(--soft);
+    border: 0;
+  }
 }
+
+@media (min-width: 744px) and (max-width: 767px) {
+  body[data-theme="dark"] :is(.nav-viewport, .brand-viewport) {
+    display: block;
+    overflow: clip;
+    flex: none;
+  }
+  body[data-theme="dark"] :is(nav, aside) {
+    width: 768px;
+    padding-right: calc(800px - 100vw);
+  }
+  body[data-theme="dark"] .create-note {
+    right: 32px;
+  }
+}
+
 @media (max-width: 600px) {
-  .properties #tags {
+  body {
+    --pad: 16px;
+  }
+  aside {
+    padding-block: 13px;
+  }
+  header {
+    padding-block: 20px 16px;
+  }
+  nav span {
+    display: none;
+  }
+  nav {
+    gap: 0;
+    padding-block: 12px;
+  }
+  .create-note {
+    width: 48px;
+    height: 48px;
+    bottom: 72px;
+    right: 16px;
+    font-size: 24px;
+  }
+  .controls,
+  .note-tools {
+    gap: 16px;
+  }
+  .note-editor {
+    gap: 12px;
+    padding-block: 20px;
+  }
+  .controls {
+    padding-bottom: 11px;
+  }
+  .note-content {
+    padding-block: 12px;
+    border-bottom: 0;
+  }
+  .properties {
+    gap: 4px;
+  }
+
+  .properties > * {
+    min-height: 24px;
+    grid-template-columns: 115px 1fr;
+    font-size: 12px;
+  }
+  nav button {
+    border-radius: 4px;
+  }
+  .notification {
+    right: 16px;
+    bottom: 76px;
+    width: min(274px, 90%);
+  }
+  body:not(.detail) .notification {
+    bottom: 136px;
+  }
+  body[data-mode="archive"] header {
+    padding-bottom: 8px;
+  }
+  .preferences-panel > label {
+    gap: 12px;
+  }
+  .controls,
+  .note-tools {
+    gap: clamp(6px, 4.27vw, 16px);
+  }
+  .properties .note-tags {
     line-height: 14px;
   }
-  #editor #title:placeholder-shown {
+  .note-editor .note-title:placeholder-shown {
     min-height: 24px;
     font-size: 20px;
     line-height: 24px;
@@ -1063,86 +1166,49 @@ dialog {
   body[data-theme="dark"][data-mode="tags"] aside {
     padding-block: 16px;
   }
-  body[data-theme="light"][data-mode="search"]:has(.empty) #search {
+  body[data-theme="light"][data-mode="search"]:has(.empty) .search-box {
     margin: 4px;
   }
-}
-@media (min-width: 601px) and (max-width: 1024px) {
-  body[data-theme="dark"] #editor,
-  #editor:has(#title:placeholder-shown) {
-    padding-top: 20px;
-  }
-  body[data-theme="light"] .properties:has(#status:not([hidden])) {
-    gap: 6px;
-  }
-}
-@media (max-width: 600px) {
-  body[data-theme="dark"] #editor {
+  body[data-theme="dark"] .note-editor {
     padding-top: 16px;
   }
-  body[data-theme="dark"] #editor .properties > * {
+  body[data-theme="dark"] .note-editor .properties > * {
     font-size: 14px;
     min-height: 26px;
   }
-  body[data-theme="dark"] #tags {
+  body[data-theme="dark"] .note-tags {
     line-height: 18px;
   }
-  body[data-theme="dark"] #editor #title:placeholder-shown {
+  body[data-theme="dark"] .note-editor .note-title:placeholder-shown {
     font-size: 24px;
     line-height: 29px;
     min-height: 29px;
   }
-  body[data-theme="dark"] #editor:has(#title:placeholder-shown) .controls {
+  body[data-theme="dark"] .note-editor:has(.note-title:placeholder-shown) .controls {
     padding-bottom: 15px;
   }
-  body[data-theme="dark"].detail:not([data-mode="settings"]) #list {
+  body[data-theme="dark"].detail:not([data-mode="settings"]) .notes-panel {
     display: contents;
   }
-  body[data-theme="dark"].detail #items {
+  body[data-theme="dark"].detail .list-body {
     display: none;
   }
-  body[data-theme="dark"].detail #content {
+  body[data-theme="dark"].detail .note-content {
     padding-bottom: 76px;
   }
-  body[data-theme="dark"].detail:has(#toast:not([hidden])) #create {
+  body[data-theme="dark"].detail:has(.notification:not([hidden])) .create-note {
     visibility: hidden;
   }
-}
-@media (min-width: 601px) and (max-width: 1024px) {
-  body[data-theme="dark"] #editor {
-    padding-inline: 24px;
-  }
-}
-
-@media (min-width: 601px) and (max-width: 1024px) {
-  body[data-theme="dark"].detail #toast {
-    right: 47px;
-  }
-}
-@media (max-width: 1024px) {
-  body.detail:has(dialog[open][data-action]) #editor .controls {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 74px;
-    padding: 12px var(--pad);
-    background: var(--soft);
-    border: 0;
-  }
-  body.detail:has(dialog[open][data-action]) #editor {
-    padding-inline: 24px;
-  }
-}
-@media (max-width: 600px) {
-  body.detail:has(dialog[open][data-action]) #editor {
+  body.detail:has(dialog[open][data-action]) .note-editor {
     padding-inline: 16px;
   }
-  body.detail:has(dialog[open][data-action]) #editor .controls {
+  body.detail:has(dialog[open][data-action]) .note-editor .controls {
     height: 57px;
   }
   body.detail:has(dialog[open][data-action]) aside {
     height: 57px;
   }
-  body.detail[data-theme="light"]:has(dialog[open][data-action]) #editor {
+  body.detail[data-theme="light"]:has(dialog[open][data-action]) .note-editor {
     padding-top: 24px;
   }
   body.detail[data-theme="light"]:has(dialog[open][data-action="delete"])
@@ -1150,140 +1216,30 @@ dialog {
     height: 54px;
   }
   body.detail[data-theme="light"]:has(dialog[open][data-action="delete"])
-    #editor
+    .note-editor
     .controls {
     display: none !important;
   }
-}
-/* Keep the Figma list frame separate from the scrollable content. */
-@media (max-width: 1024px) {
-  #list {
-    padding-bottom: 0;
-    min-height: 0;
-    overflow: clip;
-  }
-  .list-viewport {
-    container-type: size;
-    height: 100%;
-    overflow: clip;
-  }
-  #items {
-    height: 693px;
-  }
-  #entries {
-    height: 100cqh;
-    overflow: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-    padding-bottom: 88px;
-  }
-  body[data-mode="tags"] #items {
-    height: 481px;
-  }
-  body[data-mode="tags"] #entries {
-    height: auto;
-    max-height: 100cqh;
-    padding-bottom: 0;
-  }
-  body[data-theme="dark"]:is([data-mode="home"], [data-mode="archive"]) #items {
-    height: 819px;
-  }
-  body[data-mode="settings"] #items {
-    height: 820px;
-  }
-  body[data-mode="settings"] #entries {
-    padding-bottom: 16px;
-  }
-  body.detail .list-viewport {
-    display: none;
-  }
-}
-@media (min-width: 601px) and (max-width: 1024px) {
-  body[data-theme="light"]:is([data-mode="archive"], [data-mode="search"])
-    #items:has(.empty) {
-    height: 807px;
-  }
-  body[data-theme="light"].detail:has(dialog[open][data-action]) #editor {
-    padding-inline: 32px;
-    max-width: 744px;
-  }
-}
-@media (max-width: 600px) {
-  body[data-theme="light"][data-mode="settings"] #items {
-    height: 627px;
-  }
-}
-
-.brand-viewport,
-.nav-viewport {
-  display: contents;
-}
-@media (min-width: 1025px) {
-  body[data-mode="settings"] {
-    overflow: clip;
-  }
-  body[data-mode="settings"] #list {
-    height: calc(100% + 1px);
-  }
-  body[data-theme="dark"] #editor #status:not([hidden]) {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-}
-@media (min-width: 601px) and (max-width: 1024px) {
-  body[data-theme="dark"][data-mode="search"]:has(.empty) :is(header, #list) {
-    padding-right: max(32px, calc(100% - 712px));
-  }
-  body[data-theme="light"] dialog[data-action="archive"] {
-    margin-inline-start: max(16px, calc((min(100%, 744px) - 440px) / 2));
-  }
-  body[data-theme="light"]:has(#toast[data-archived]:not([hidden]))
-    #editor
-    .controls {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 74px;
-    padding: 12px var(--pad);
-    background: var(--soft);
-    border: 0;
-  }
-}
-@media (max-width: 1024px) {
-  body[data-theme="light"]:has(#toast[data-archived]:not([hidden]))
-    #editor
-    #status {
-    display: none;
-  }
-  body[data-theme="light"]:has(#toast[data-archived]:not([hidden]))
-    .properties {
-    gap: 8px;
-  }
-}
-@media (max-width: 600px) {
-  body[data-theme="light"]:has(#toast[data-archived]:not([hidden]))
+  body[data-theme="light"]:has(.notification[data-archived]:not([hidden]))
     .properties {
     gap: 4px;
   }
-  body[data-theme="light"]:has(#toast[data-archived]:not([hidden]))
-    #editor
+  body[data-theme="light"]:has(.notification[data-archived]:not([hidden]))
+    .note-editor
     .controls {
     padding-bottom: 15px;
   }
   body[data-theme="dark"][data-mode="search"]:not(.detail):has(
-      #status:not([hidden])
+      .note-status:not([hidden])
     ):not(:has(.empty))
     header {
     padding-top: 44px;
   }
-  body[data-theme="dark"][data-mode="search"].detail:has(#status:not([hidden]))
+  body[data-theme="dark"][data-mode="search"].detail:has(.note-status:not([hidden]))
     aside {
     margin-bottom: 3px;
   }
-  body[data-theme="dark"][data-mode="search"].detail:has(#status:not([hidden]))
+  body[data-theme="dark"][data-mode="search"].detail:has(.note-status:not([hidden]))
     .controls {
     position: fixed;
     inset: 0 0 auto;
@@ -1292,23 +1248,4 @@ dialog {
     background: var(--soft);
     border: 0;
   }
-}
-/* The narrow tablet artboards crop the 768px bar. Keep the controls inside its safe area. */
-@media (min-width: 744px) and (max-width: 767px) {
-  body[data-theme="dark"] :is(.nav-viewport, .brand-viewport) {
-    display: block;
-    overflow: clip;
-    flex: none;
-  }
-  body[data-theme="dark"] :is(nav, aside) {
-    width: 768px;
-    padding-right: calc(800px - 100vw);
-  }
-  body[data-theme="dark"] #create {
-    right: 32px;
-  }
-}
-
-i.info {
-  --icon: url(/images/icon-info.svg);
 }

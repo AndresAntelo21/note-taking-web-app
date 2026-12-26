@@ -145,10 +145,10 @@ button:disabled {
   display: block;
   margin-top: 16px;
 }
-#preferences .password-fields {
+.preferences-panel .password-fields {
   gap: 24px;
 }
-#preferences .password-fields label {
+.preferences-panel .password-fields label {
   display: grid;
   background: none;
   border: none;
@@ -157,14 +157,14 @@ button:disabled {
   gap: 6px;
   cursor: auto;
 }
-#preferences .password-fields input {
+.preferences-panel .password-fields input {
   width: 100%;
   height: 44px;
 }
-#preferences .password-fields span {
+.preferences-panel .password-fields span {
   font-size: 14px;
 }
-#preferences .password-fields button.primary {
+.preferences-panel .password-fields button.primary {
   margin: 0 0 0 auto;
 }
 @media (max-width: 600px) {
@@ -212,10 +212,10 @@ body:is([data-screen="login"], [data-screen="signup"])
   body[data-screen="login"] #google {
     height: 44px;
   }
-  #preferences .password-fields button.primary {
+  .preferences-panel .password-fields button.primary {
     margin-top: -4px;
   }
-  body[data-theme="dark"] #preferences .password-fields button.primary {
+  body[data-theme="dark"] .preferences-panel .password-fields button.primary {
     margin-top: 0;
   }
 }
