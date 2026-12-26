@@ -27,19 +27,19 @@ const nav = [
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body>
+  <body class="grid h-dvh grid-cols-[272px_290px_minmax(0,1fr)_290px] grid-rows-[81px_minmax(0,1fr)]">
     <div class="brand-viewport">
       <aside>
         <img src="/images/logo.svg" width="95" height="28" alt="Notes" />
         <div id="side"></div>
       </aside>
     </div>
-    <header>
+    <header class="flex items-center gap-4 px-8">
       <button class="tag-back" data-go="tag">
         <i class="arrow-left"></i>Go Back
       </button>
       <h1></h1>
-      <label id="search">
+      <label id="search" class="flex items-center gap-2">
         <i class="search"></i>
         <input
           type="search"

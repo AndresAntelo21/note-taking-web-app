@@ -1,6 +1,6 @@
 # Notes
 
-Aplicación de notas de Frontend Mentor creada con Astro y Motion. Usa Node 24 y npm.
+Aplicación de notas de Frontend Mentor creada con Astro, Tailwind CSS y Motion. Usa Node 24 y npm.
 
 Crea, edita y archiva notas, organízalas por etiquetas y busca por título, contenido o etiqueta. Incluye tres familias tipográficas, temas claro y oscuro y una opción que sigue la apariencia del sistema.
 

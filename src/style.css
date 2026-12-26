@@ -1,3 +1,13 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("./");
+
+@theme inline {
+  --color-paper: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--blue);
+}
+
 @font-face {
   font-family: Inter;
   src: url(/fonts/Inter.ttf);
@@ -36,10 +46,6 @@ body {
     sans-serif;
   letter-spacing: -0.2px;
   font-optical-sizing: none;
-  height: 100dvh;
-  display: grid;
-  grid-template-columns: 272px 290px minmax(0, 1fr) 290px;
-  grid-template-rows: 81px minmax(0, 1fr);
   grid-template-areas: "side head head head" "side list main actions";
 }
 body[data-theme="dark"],
@@ -94,15 +100,7 @@ button {
   min-width: 0;
 }
 button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  border-radius: 8px;
-  font-weight: 500;
-  line-height: 17px;
-  padding: 12px 16px;
+  @apply flex items-center justify-center gap-2 cursor-pointer rounded-lg font-medium leading-[17px] px-4 py-3;
 }
 button:hover,
 .row.active,
@@ -113,8 +111,7 @@ dialog footer button:first-child {
 }
 button.primary,
 button.danger {
-  background: var(--blue);
-  color: white;
+  @apply bg-accent text-white;
 }
 button.primary:hover {
   background: #2547d0;
@@ -193,7 +190,7 @@ i.chevron-right {
 }
 aside,
 #list,
-main,
+main:where(:not(.account)),
 #actions {
   overflow: auto;
   scrollbar-width: thin;
@@ -253,10 +250,6 @@ h3 {
 }
 header {
   grid-area: head;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 0 32px;
   box-shadow: inset 0 -1px var(--line);
 }
 h1,
@@ -274,9 +267,6 @@ h1 {
   text-overflow: ellipsis;
 }
 #search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   color: var(--weak);
   padding: 11px 16px;
   border: 1px solid var(--border);
@@ -306,20 +296,10 @@ header button i {
   padding: 20px 15px 20px 32px;
 }
 #create {
-  width: 100%;
-  margin-bottom: 16px;
-  gap: 4px;
+  @apply w-full mb-4 gap-1;
 }
 .card {
-  flex-direction: column;
-  align-items: start;
-  gap: 12px;
-  width: 100%;
-  padding: 8px;
-  text-align: left;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-  position: relative;
+  @apply relative flex-col items-start gap-3 w-full p-2 text-left font-normal wrap-anywhere;
 }
 .card + .card {
   margin-top: 9px;
@@ -603,7 +583,7 @@ body[data-mode="settings"] {
   --icon: url(/images/icon-cross.svg);
 }
 @media (max-width: 1250px) and (min-width: 1025px) {
-  body {
+  body:where(:not(.auth)) {
     grid-template-columns: 220px 260px minmax(0, 1fr) 198px;
   }
   #actions,
@@ -612,7 +592,7 @@ body[data-mode="settings"] {
   }
 }
 @media (max-width: 1024px) {
-  body {
+  body:where(:not(.auth)) {
     --pad: 32px;
     display: flex;
     flex-direction: column;

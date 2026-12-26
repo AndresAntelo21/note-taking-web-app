@@ -31,14 +31,14 @@ const login = screen === "login";
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body class="auth" data-theme="system" data-screen={screen}>
-    <main class="account">
-      <div class="account-logo">
+  <body class="auth grid grid-cols-1 place-items-center min-h-dvh px-4 py-6" data-theme="system" data-screen={screen}>
+    <main class="account w-full max-w-[540px] rounded-xl bg-paper p-12 text-center text-muted overflow-visible">
+      <div class="mx-auto mb-4 h-9 w-[95px]">
         <img width="95" height="28" src="/images/logo.svg" alt="Notes" />
       </div>
       <h1>{heading}</h1>
       <p>{description}</p>
-      <form class="fields" method="post">
+      <form class="fields grid gap-4 pt-6 text-left text-ink" method="post">
 
           <label>
             Email Address

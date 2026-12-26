@@ -1,27 +1,13 @@
 ﻿body.auth {
   --font: Inter;
   background: var(--soft);
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto;
   grid-template-areas: none;
-  place-items: center;
-  height: auto;
-  min-height: 100dvh;
-  padding: 24px 16px;
 }
 .account {
   grid-area: auto;
-  width: min(540px, 100%);
-  padding: 48px;
   box-shadow:
     0 8px 24px #0000000d,
     0 0 0 1px var(--line);
-  border-radius: 12px;
-  background: var(--bg);
-  text-align: center;
-  color: var(--muted);
-  overflow: visible;
 }
 .account a {
   color: var(--ink);
@@ -31,12 +17,6 @@
 .account a:hover {
   text-decoration: underline;
 }
-.account-logo {
-  display: block;
-  width: 95px;
-  height: 36px;
-  margin: 0 auto 16px;
-}
 .account h1 {
   color: var(--ink);
   margin: 0 0 8px;
@@ -45,14 +25,6 @@
 .account p {
   line-height: 18px;
   color: inherit;
-}
-.fields,
-.password-fields {
-  display: grid;
-  gap: 16px;
-  text-align: left;
-  color: var(--ink);
-  padding-top: 24px;
 }
 .fields label,
 .password-fields label {
