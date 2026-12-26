@@ -1,3 +1,5 @@
+import "./account.css";
+import { sessionKey } from "./client.js";
 import { reveal, revealList, dismiss } from "./motion.js";
 import seed from "./data.json";
 const $ = (s) => document.querySelector(s);
@@ -32,7 +34,15 @@ let notes = seed.notes,
   current,
   setting = "color",
   timer;
-const storageKey = "notes-v1";
+let owner;
+try { owner = localStorage.getItem(sessionKey); } catch {}
+const storageKey = owner ? "notes-v1:" + owner : "notes-v1";
+window.addEventListener("storage", (event) => {
+  if (!event.key || event.key === sessionKey) location.reload();
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) location.reload();
+});
 let failed = false;
 function notify(text) {
   const toast = $("#toast");
@@ -201,7 +211,17 @@ function render() {
   if (settings) {
     $("#entries").innerHTML =
       row("sun", "Color Theme", setting === "color", "data-setting", "color") +
-      row("font", "Font Theme", setting === "font", "data-setting", "font");
+      row("font", "Font Theme", setting === "font", "data-setting", "font") +
+      (owner ? row("logout", "Logout", false, "data-account", "logout")
+        : row("lock", "Login", false, "data-account", "login") +
+          row("plus", "Sign Up", false, "data-account", "signup"));
+    document.querySelectorAll("[data-account]").forEach(button => {
+      button.onclick = () => {
+        const action = button.dataset.account;
+        if (action === "logout") localStorage.removeItem(sessionKey);
+        location.assign(action === "signup" ? "/signup" : "/login");
+      };
+    });
     preferences();
     return;
   }

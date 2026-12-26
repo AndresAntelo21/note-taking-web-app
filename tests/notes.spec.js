@@ -236,7 +236,7 @@ test("keeps existing notes and settings across reloads without server requests",
   await expect(page.locator("#title")).toHaveValue("Previous note");
   await expect(page.locator("body")).toHaveAttribute("data-theme", "dark");
   await page.click("header [data-go=settings]");
-  await expect(page.locator("#entries button")).toHaveCount(2);
+  await expect(page.locator("#entries [data-setting]")).toHaveCount(2);
   await page.click("[data-setting=font]");
   await expect(page.locator("[value=NotoSerif]")).toBeChecked();
   await page.click("[value=Inter]");
@@ -249,4 +249,31 @@ test("keeps existing notes and settings across reloads without server requests",
     ),
   ).toBe("Inter");
   expect(requests).toEqual([]);
+});
+test("local signup, logout and login keep guest notes separate", async ({page}) => {
+  await page.goto("/");
+  await create(page, "Guest only");
+  async function settings(action) {
+    await page.click("header [data-go=settings]");
+    await page.click("[data-account="+action+"]");
+  }
+  async function submit(password) {
+    await page.fill("[name=email]", "test@example.org");
+    await page.fill("[name=password]", password);
+    await page.click("form .primary");
+  }
+  await settings("signup");
+  await submit("local-test-123");
+  await expect(page.locator(".card").first()).toBeVisible();
+  await expect(page.locator(".card")).not.toContainText(["Guest only"]);
+  await create(page, "Account only");
+  await settings("logout");
+  await submit("wrong-pass");
+  await expect(page.locator("[role=alert]")).toContainText("Incorrect");
+  await submit("local-test-123");
+  await expect(page.locator(".card strong").first()).toHaveText("Account only");
+  await page.reload();
+  await settings("logout");
+  await page.click("a[href='/'] img");
+  await expect(page.locator(".card strong").first()).toHaveText("Guest only");
 });

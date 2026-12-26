@@ -1,0 +1,136 @@
+﻿---
+import "../style.css";
+import "../account.css";
+export function getStaticPaths() { return ["login", "signup"].map(screen => ({params: {screen}})); }
+const screens = {
+  login: ["Welcome to Notes", "Please log in to continue", "Login"],
+  signup: [
+    "Create Your Account",
+    "Sign up to start organizing your notes and boost your productivity.",
+    "Sign Up",
+  ],
+};
+const screen = Astro.params.screen;
+if (!Object.hasOwn(screens, screen)) return Astro.redirect("/");
+const [heading, description, action] = screens[screen];
+const login = screen === "login";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{heading} | Notes</title>
+    <link
+      rel="preload"
+      href="/fonts/Inter.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin="anonymous"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="auth" data-theme="system" data-screen={screen}>
+    <main class="account">
+      <a
+        href="/" aria-label="Back to notes"
+      >
+        <img width="95" height="28" src="/images/logo.svg" alt="Notes" />
+      </a>
+      <h1>{heading}</h1>
+      <p>{description}</p>
+      <form class="fields" method="post">
+
+          <label>
+            Email Address
+            <input
+              type="email"
+              autocomplete="email"
+              placeholder="email@example.com"
+              required
+              name="email"
+              aria-describedby="email-error"
+              pattern=".+@.+[.].+"
+            />
+            <small id="email-error" hidden>
+              <i class="info"></i>Please enter a valid email address.
+            </small>
+          </label>
+        <label>
+                <span>
+                  Password</span>
+                <span class="secret">
+                  <input
+                    type="password"
+                    required
+                    name="password"
+                    autocomplete={login ? "current-password" : "new-password"}
+                    minlength="8"
+                  />
+                  <button type="button" data-eye aria-label="Show password">
+                    <i class="show-password"></i>
+                  </button>
+                </span>
+                {!login && (
+                  <small>
+                    <i class="info"></i>At least 8 characters
+                  </small>
+                )}
+              </label>
+        <p role="alert"></p>
+        <button class="primary">
+          {action}
+        </button>
+      </form>
+      {(login || screen === "signup") && (
+        <>
+          <p>Local account on this browser only. <a href="/">Continue as guest</a></p>
+          <div class="switch">
+            {login ? "No account yet?" : "Already have an account?"}{" "}
+            <a href={login ? "/signup" : "/login"}>
+              {login ? "Sign Up" : "Login"}
+            </a>
+          </div>
+        </>
+      )}
+    </main>
+    <script>
+      import { account, bindPasswords } from "../client.js";
+
+      const form = document.querySelector("form"),
+        error = document.querySelector("[role=alert]"),
+        mode = document.body.dataset.screen;
+      bindPasswords(form);
+      const emailField = form.querySelector("input[type=email]");
+      const emailError = document.querySelector("#email-error");
+      emailField?.addEventListener("invalid", (event) => {
+        event.preventDefault();
+        emailField.setAttribute("aria-invalid", "true");
+        emailError.hidden = false;
+        emailField.focus();
+      });
+      emailField?.addEventListener("input", () => {
+        emailField.removeAttribute("aria-invalid");
+        emailError.hidden = true;
+      });
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const email = String(data.get("email") || "").trim(),
+          password = String(data.get("password") || "");
+        const button = form.querySelector(".primary");
+        button.disabled = true;
+        try {
+          await account(mode, email, password);
+          location.replace("/");
+        } catch (err) {
+          error.textContent = err.message;
+        } finally {
+          button.disabled = false;
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -15,7 +15,7 @@ Ejecuta `npm ci` y después `npm run dev`. Abre http://localhost:4321 y conserva
 
 ## Almacenamiento local
 
-Las notas, etiquetas y preferencias se guardan exclusivamente en localStorage con la clave `notes-v1`. Cada navegador y origen mantiene sus propios datos. Borrar los datos del sitio elimina las notas. No hay registro, cuentas ni sincronización entre dispositivos.
+En Settings puedes registrarte o iniciar sesión. Cada perfil guarda sus notas y preferencias por separado en localStorage. Las contraseñas se verifican con PBKDF2 y una sal aleatoria. Los perfiles locales no protegen los datos frente a quien tenga acceso al navegador. No hay sincronización ni recuperación por correo. Borrar los datos del sitio elimina cuentas y notas.
 
 ## Pruebas y despliegue
 
