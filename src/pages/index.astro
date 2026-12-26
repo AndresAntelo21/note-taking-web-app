@@ -1,11 +1,5 @@
-﻿---
+---
 import "../style.css";
-import "../account.css";
-import { auth, notebook } from "../server/accounts.js";
-Astro.response.headers.set("Cache-Control", "private, no-store");
-const session = await auth?.api.getSession({ headers: Astro.request.headers });
-const owner = session?.user.id;
-const initial = owner ? await notebook(owner) : null;
 const nav = [
   ["home", "Home"],
   ["search", "Search"],
@@ -23,20 +17,7 @@ const nav = [
     <title>Notes</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body
-    data-owner={owner}
-    data-guest-only={!auth || undefined}
-    data-theme={initial?.theme}
-    style={initial ? { "--font": initial.font } : undefined}
-  >
-    {initial && (
-      <script
-        is:inline
-        type="application/json"
-        id="initial"
-        set:html={JSON.stringify(initial).replaceAll("<", "\\u003c")}
-      ></script>
-    )}
+  <body>
     <div class="brand-viewport">
       <aside>
         <img src="/images/logo.svg" width="95" height="28" alt="Notes" />

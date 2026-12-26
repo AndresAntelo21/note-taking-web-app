@@ -1,9 +1,5 @@
-﻿import { defineConfig } from "astro/config";
-import vercel from "@astrojs/vercel";
-import node from "@astrojs/node";
+import { defineConfig } from "astro/config";
 export default defineConfig({
-  adapter: process.env.VERCEL === "1" ? vercel() : node({ mode: "standalone" }),
-  output: "server",
+  output: "static",
   devToolbar: { enabled: false },
-  vite: { server: { watch: { ignored: ["**/.notes/**"] } } },
 });

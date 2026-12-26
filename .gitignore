@@ -5,9 +5,6 @@ dist/
 .verify/
 test-results/
 playwright-report/
-NOTES_DATA_DIR/
-.notes-astro/
-*.sqlite*
 *.db
 *.key
 *.pem

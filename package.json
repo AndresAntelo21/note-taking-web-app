@@ -7,16 +7,11 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "npm run build && playwright test",
-    "start": "node dist/server/entry.mjs"
+    "start": "astro preview"
   },
   "dependencies": {
-    "@astrojs/node": "^11.2.2",
-    "@astrojs/vercel": "^12.0.3",
     "astro": "^7.5.3",
-    "better-auth": "^1.7.32",
-    "motion": "^15.0.3",
-    "nodemailer": "^11.1.0",
-    "pg": "^8.23.1"
+    "motion": "^15.0.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1"

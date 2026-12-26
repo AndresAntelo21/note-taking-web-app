@@ -1,7 +1,4 @@
-﻿import { defineConfig } from "@playwright/test";
-import { mkdtempSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
+import { defineConfig } from "@playwright/test";
 const baseURL = "http://127.0.0.1:4398";
 export default defineConfig({
   testDir: "tests",
@@ -15,14 +12,8 @@ export default defineConfig({
     actionTimeout: 4000,
   },
   webServer: {
-    command: "node dist/server/entry.mjs",
+    command: "npm run preview -- --host 127.0.0.1 --port 4398",
     url: baseURL,
-    env: {
-      PORT: "4398",
-      HOST: "127.0.0.1",
-      NOTES_DATA_DIR: mkdtempSync(join(tmpdir(), "notes-test-")),
-      BETTER_AUTH_URL: baseURL,
-    },
     timeout: 15000,
   },
 });

@@ -1,5 +1,4 @@
-﻿import { reveal, revealList, dismiss } from "./motion.js";
-import { account, bindPasswords } from "./client.js";
+import { reveal, revealList, dismiss } from "./motion.js";
 import seed from "./data.json";
 const $ = (s) => document.querySelector(s);
 const body = document.body,
@@ -33,11 +32,8 @@ let notes = seed.notes,
   current,
   setting = "color",
   timer;
-const owner = body.dataset.owner;
-let version = 0,
-  writes = Promise.resolve(),
-  pending = 0,
-  failed = false;
+const storageKey = "notes-v1";
+let failed = false;
 function notify(text) {
   const toast = $("#toast");
   toast.toggleAttribute("data-archived", text === "Note archived.");
@@ -56,48 +52,37 @@ function notify(text) {
   timer = setTimeout(() => dismiss(toast), 3500);
 }
 try {
-  const saved = JSON.parse(
-    owner ? $("#initial").textContent : localStorage.getItem("notes-v1"),
-  );
-  version = saved?.version ?? 0;
-  if (saved) ({ notes, theme, font } = saved);
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved) {
+    if (
+      !Array.isArray(saved.notes) ||
+      !saved.notes.every(
+        (n) =>
+          n &&
+          typeof n.title === "string" &&
+          typeof n.content === "string" &&
+          Array.isArray(n.tags) &&
+          n.tags.every((t) => typeof t === "string"),
+      )
+    )
+      throw new Error("Invalid notes");
+    notes = saved.notes;
+    if (["light", "dark", "system"].includes(saved.theme)) theme = saved.theme;
+    if (["Inter", "NotoSerif", "SourceCodePro"].includes(saved.font))
+      font = saved.font;
+  }
 } catch {
   notify("Unable to read saved notes.");
 }
 function persist(message) {
-  if (owner) {
-    const snapshot = structuredClone({ notes, theme, font });
-    pending++;
-    writes = writes
-      .then(async () => {
-        if (failed) return;
-        const response = await fetch("/api/notebook", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...snapshot, owner, version }),
-        });
-        if (!response.ok)
-          throw new Error(
-            response.status === 409
-              ? "Another tab changed these notes. Copy your edits before reloading."
-              : "Could not save. Copy your edits before reloading.",
-          );
-        version++;
-        notify(message);
-      })
-      .catch((error) => {
-        failed = true;
-        notify(error.message);
-        clearTimeout(timer);
-      })
-      .finally(() => pending--);
-    return;
-  }
   try {
-    localStorage.setItem("notes-v1", JSON.stringify({ notes, theme, font }));
+    localStorage.setItem(storageKey, JSON.stringify({ notes, theme, font }));
+    failed = false;
     notify(message);
   } catch {
+    failed = true;
     notify("Storage unavailable. Changes will only last until reload.");
+    clearTimeout(timer);
   }
 }
 const systemTheme = matchMedia("(prefers-color-scheme: dark)");
@@ -136,33 +121,6 @@ const options = {
   ],
 };
 function preferences() {
-  if (setting === "password") {
-    prefs.innerHTML =
-      '<button type="button" class="mobile" data-back>' +
-      icon("arrow-left") +
-      'Settings</button><h2>Change Password</h2><div class="password-fields">' +
-      ["Old Password", "New Password", "Confirm New Password"]
-        .map(
-          (text, i) =>
-            "<label>" +
-            text +
-            '<span class="secret"><input type="password" required minlength="8" autocomplete="' +
-            (i ? "new-password" : "current-password") +
-            '" name="pw' +
-            i +
-            '"><button type="button" data-eye aria-label="Show password">' +
-            icon("show-password") +
-            "</button></span>" +
-            (i === 1
-              ? "<small>" + icon("info") + "At least 8 characters</small>"
-              : "") +
-            "</label>",
-        )
-        .join("") +
-      '<p role="alert"></p><button class="primary">Save Password</button></div>';
-    bindPasswords(prefs);
-    return;
-  }
   const name = setting === "color" ? "Color" : "Font";
   prefs.innerHTML =
     '<button type="button" class="mobile" data-back>' +
@@ -180,28 +138,8 @@ function preferences() {
       .join("") +
     '<button class="primary">Apply Changes</button>';
 }
-prefs.onsubmit = async (e) => {
+prefs.onsubmit = (e) => {
   e.preventDefault();
-  if (setting === "password") {
-    const fields = new FormData(prefs);
-    const alert = prefs.querySelector("[role=alert]");
-    if (fields.get("pw1") !== fields.get("pw2")) {
-      alert.textContent = "Passwords do not match.";
-      return;
-    }
-    try {
-      await account("change-password", {
-        currentPassword: fields.get("pw0"),
-        newPassword: fields.get("pw1"),
-        revokeOtherSessions: true,
-      });
-      preferences();
-      notify("Password changed successfully!");
-    } catch (error) {
-      alert.textContent = error.message;
-    }
-    return;
-  }
   if (setting === "color") theme = prefs.elements.choice.value;
   else font = prefs.elements.choice.value;
   apply();
@@ -263,22 +201,7 @@ function render() {
   if (settings) {
     $("#entries").innerHTML =
       row("sun", "Color Theme", setting === "color", "data-setting", "color") +
-      row("font", "Font Theme", setting === "font", "data-setting", "font") +
-      (owner
-        ? row(
-            "lock",
-            "Change Password",
-            setting === "password",
-            "data-setting",
-            "password",
-          ) +
-          "<hr>" +
-          row("logout", "Logout", false, "data-account", "logout")
-        : body.hasAttribute("data-guest-only")
-          ? "<hr><p>Guest mode · Notes are saved in this browser.</p>"
-          : "<hr>" +
-            row("lock", "Login", false, "data-account", "login") +
-            row("plus", "Sign Up", false, "data-account", "signup"));
+      row("font", "Font Theme", setting === "font", "data-setting", "font");
     preferences();
     return;
   }
@@ -502,7 +425,7 @@ body.addEventListener("click", (e) => {
   const b = button.dataset;
   if (
     !button.matches(
-      "#create,.inline-create,[data-go],[data-tag],[data-note],[data-account],[data-setting],[data-back],[data-action]",
+      "#create,.inline-create,[data-go],[data-tag],[data-note],[data-setting],[data-back],[data-action]",
     )
   )
     return;
@@ -511,10 +434,6 @@ body.addEventListener("click", (e) => {
 });
 function navigate(button, b) {
   if (button.matches("#create,.inline-create")) return createNote();
-  if (b.account) {
-    navigateAccount(b.account);
-    return;
-  }
   if (b.go) {
     go(b.go === "tag" ? "tags" : b.go);
     if (b.go === "search") search.focus();
@@ -542,23 +461,8 @@ function navigate(button, b) {
     action(b.action);
   }
 }
-async function navigateAccount(action) {
-  if (action === "logout") {
-    await writes;
-    if (failed) return;
-    try {
-      await account("sign-out", {});
-    } catch (error) {
-      notify(error.message);
-      return;
-    }
-    location.replace("/login");
-    return;
-  }
-  location.assign("/" + action);
-}
 window.addEventListener("beforeunload", (event) => {
-  if (pending || failed || dirty()) {
+  if (failed || dirty()) {
     event.preventDefault();
     event.returnValue = true;
   }

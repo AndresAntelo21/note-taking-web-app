@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => {
     throw e;
@@ -17,7 +17,7 @@ async function create(page, name) {
   );
   await expect(page.locator(".card strong").first()).toHaveText(name);
 }
-test("guest notes and preferences", async ({ page }) => {
+test("local notes and preferences", async ({ page }) => {
   await page.goto("/");
   await create(page, "Travel journal");
   await page.reload();
@@ -35,31 +35,6 @@ test("guest notes and preferences", async ({ page }) => {
   await page.click("[value=dark]");
   await page.click("#preferences .primary");
   await expect(page.locator("body")).toHaveAttribute("data-theme", "dark");
-});
-test("account notes survive sign out and new password", async ({ page }) => {
-  await page.goto("/signup");
-  await page.fill("[name=email]", "tester@example.com");
-  await page.fill("[name=password]", "samplePassword123");
-  await page.click(".primary");
-  await expect(page.locator("#create")).toBeVisible();
-  await create(page, "Private");
-  await expect(page.locator("#toast")).toContainText("saved");
-  await page.click("header [data-go=settings]");
-  await page.click("[data-setting=password]");
-  for (const [i, v] of [
-    "samplePassword123",
-    "changedPassword123",
-    "changedPassword123",
-  ].entries())
-    await page.fill("[name=pw" + i + "]", v);
-  await page.click("#preferences .primary");
-  await expect(page.locator("#toast")).toContainText("Password changed");
-  await page.click("[data-account=logout]");
-  await page.waitForURL("**/login");
-  await page.fill("[name=email]", "tester@example.com");
-  await page.fill("[name=password]", "changedPassword123");
-  await page.click(".primary");
-  await expect(page.locator("#title")).toHaveValue("Private");
 });
 for (const width of [768, 375])
   test("responsive " + width, async ({ page }) => {
@@ -87,10 +62,6 @@ test("protect unsaved edits and respect cancellation", async ({ page }) => {
   await page.click("#confirm");
   await expect(page.locator("#title")).toHaveValue("Japan Travel Planning");
 });
-test("account storage rejects anonymous writes", async ({ request }) => {
-  const response = await request.put("/api/notebook", { data: { notes: [] } });
-  expect(response.status()).toBe(401);
-});
 test("Figma desktop layout and motion settle", async ({ page }) => {
   await page.goto("/");
   await page.waitForSelector(".card");
@@ -114,37 +85,12 @@ test("Figma desktop layout and motion settle", async ({ page }) => {
     });
   }
 });
-test("account screens match the desktop frames and work on mobile", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const [route, height] of [
-    ["login", 623],
-    ["signup", 646],
-    ["reset", 476],
-  ]) {
-    await page.goto("/" + route);
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator(".account")).toBeVisible();
-    expect((await page.locator(".account").boundingBox()).height).toBe(height);
-  }
-  await page.setViewportSize({ width: 375, height: 812 });
-  for (const route of ["login", "signup", "forgot", "reset"]) {
-    await page.goto("/" + route);
-    await expect(page.locator(".account .primary")).toBeVisible();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(375);
-  }
-});
-test("the Notes feather is the favicon across routes", async ({ page }) => {
-  for (const route of ["/", "/login", "/signup", "/reset", "/forgot"]) {
-    await page.goto(route);
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
-      "href",
-      "/favicon.svg",
-    );
-  }
+test("the Notes feather is the favicon", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    "href",
+    "/favicon.svg",
+  );
   const result = await page.evaluate(async () => {
     const image = new Image();
     image.src = "/favicon.svg";
@@ -192,66 +138,6 @@ test("mobile tags, draft and settings match the light frames", async ({
   expect(
     await page.locator("#preferences>label").first().boundingBox(),
   ).toEqual({ x: 16, y: 185, width: 343, height: 72 });
-});
-test("login inline validation", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("[name=email]", "email@examplecom");
-  await page.fill("[name=password]", "notarealpassword");
-  await page.click(".primary");
-  await expect(page.locator("#email-error")).toBeVisible();
-  await page.fill("[name=email]", "test@example.com");
-  await expect(page.locator("#email-error")).toBeHidden();
-});
-test("auth cards stay centered and transition between the dark Figma states", async ({
-  page,
-}) => {
-  await page.emulateMedia({ colorScheme: "dark" });
-  for (const width of [375, 768, 1440]) {
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 1024 });
-    await page.goto("/login");
-    await page.evaluate(() => document.fonts.ready);
-    for (const route of ["login", "signup"]) {
-      const card = page.locator(".account");
-      const checkLayout = async (expectedHeight) => {
-        await card.evaluate(async (node) => {
-          getComputedStyle(node).width;
-          await Promise.all(
-            node
-              .getAnimations({ subtree: true })
-              .map((a) => a.finished.catch(() => {})),
-          );
-        });
-        const rect = await card.boundingBox();
-        expect(rect.height).toBe(expectedHeight);
-        expect(rect.x + rect.width / 2).toBe(width / 2);
-        expect(rect.y + rect.height / 2).toBe(page.viewportSize().height / 2);
-      };
-      const focused =
-        route === "signup"
-          ? width === 375
-            ? 665
-            : 646
-          : width === 375
-            ? 624
-            : 623;
-      await page.locator("[name=email]").focus();
-      await checkLayout(focused);
-      await page.locator(".primary").hover();
-      await checkLayout(focused);
-      await page.locator("[data-eye]").click();
-      await checkLayout(route === "login" ? 624 : focused);
-      const mark = page.locator("#google i");
-      await expect(mark).toHaveCSS("background-color", "rgb(255, 255, 255)");
-      await expect(mark).toHaveCSS("mask-image", /icon-google/);
-      await expect(page.locator("#google")).toHaveCSS("opacity", "1");
-      await page.locator(".switch a").click();
-      await page.waitForURL(route === "login" ? "**/signup" : "**/login");
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-        await document.activeViewTransition?.finished;
-      });
-    }
-  }
 });
 test("mobile lists scroll independently and keep the create button accessible", async ({
   page,
@@ -317,4 +203,50 @@ test("desktop dialog and settings actions align to whole pixels", async ({
     width: 132,
     height: 41,
   });
+});
+
+test("keeps existing notes and settings across reloads without server requests", async ({
+  page,
+}) => {
+  const requests = [];
+  page.on("request", (request) => {
+    if (["fetch", "xhr"].includes(request.resourceType()))
+      requests.push(request.url());
+  });
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "notes-v1",
+      JSON.stringify({
+        notes: [
+          {
+            title: "Previous note",
+            content: "Saved locally",
+            tags: ["Test"],
+            lastEdited: "2026-01-01T12:00:00Z",
+            isArchived: false,
+          },
+        ],
+        theme: "dark",
+        font: "NotoSerif",
+      }),
+    ),
+  );
+  await page.reload();
+  await expect(page.locator("#title")).toHaveValue("Previous note");
+  await expect(page.locator("body")).toHaveAttribute("data-theme", "dark");
+  await page.click("header [data-go=settings]");
+  await expect(page.locator("#entries button")).toHaveCount(2);
+  await page.click("[data-setting=font]");
+  await expect(page.locator("[value=NotoSerif]")).toBeChecked();
+  await page.click("[value=Inter]");
+  await page.click("#preferences .primary");
+  await page.reload();
+  await expect(page.locator("#title")).toHaveValue("Previous note");
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("notes-v1")).font,
+    ),
+  ).toBe("Inter");
+  expect(requests).toEqual([]);
 });
