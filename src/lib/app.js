@@ -3,7 +3,7 @@ import { filterNotes } from "./selectors.js";
 import { bindNavigation } from "./navigation.js";
 import { notebookKey, loadNotebook, saveNotebook } from "./storage.js";
 import "../styles/account.css";
-import { sessionKey } from "./client.js";
+import { sessionKey, bindPasswords, changePassword } from "./client.js";
 import { reveal, revealList, dismiss } from "./motion.js";
 import seed from "./data.json";
 const $ = (s) => document.querySelector(s);
@@ -101,6 +101,11 @@ const options = {
   ],
 };
 function preferences() {
+  if (setting === "password") {
+    prefs.replaceChildren($("#password-template").content.cloneNode(true));
+    bindPasswords(prefs);
+    return;
+  }
   const name = setting === "color" ? "Color" : "Font";
   prefs.innerHTML =
     '<button type="button" class="mobile" data-back>' +
@@ -118,8 +123,24 @@ function preferences() {
       .join("") +
     '<button class="primary">Apply Changes</button>';
 }
-prefs.onsubmit = (e) => {
+prefs.onsubmit = async (e) => {
   e.preventDefault();
+  if (setting === "password") {
+    const fields = new FormData(prefs);
+    const submit = prefs.querySelector(".primary");
+    const error = prefs.querySelector('[role="alert"]');
+    submit.disabled = true;
+    try {
+      await changePassword(fields.get("current"), fields.get("next"), fields.get("confirm"));
+      if (submit.isConnected) prefs.reset();
+      notify("Password changed.");
+    } catch (err) {
+      error.textContent = err.message;
+    } finally {
+      submit.disabled = false;
+    }
+    return;
+  }
   if (setting === "color") theme = prefs.elements.choice.value;
   else font = prefs.elements.choice.value;
   apply();
@@ -172,6 +193,7 @@ function render() {
     $("#entries").innerHTML =
       row("sun", "Color Theme", setting === "color", "data-setting", "color") +
       row("font", "Font Theme", setting === "font", "data-setting", "font") +
+      row("lock", "Change Password", setting === "password", "data-setting", "password") +
       row("logout", "Logout", false, "data-account", "logout");
     $("[data-account]").onclick = () => {
       localStorage.removeItem(sessionKey);
@@ -408,6 +430,7 @@ function navigate(button, b) {
     body.classList.add("detail");
     render();
     reveal(prefs, "editor");
+    prefs.querySelector("input:checked, input[name=current]")?.focus();
   }
   if (b.back !== undefined) {
     const previous = current;

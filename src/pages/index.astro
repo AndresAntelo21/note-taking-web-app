@@ -127,6 +127,29 @@ const nav = [
         ))}
       </nav>
     </div>
+    <template id="password-template">
+      <button type="button" class="mobile" data-back><i class="arrow-left"></i>Settings</button>
+      <h2>Change Password</h2>
+      <div class="password-fields">
+        {[
+          ["current", "Current Password"],
+          ["next", "New Password"],
+          ["confirm", "Confirm New Password"],
+        ].map(([name, label]) => (
+          <div>
+            <label for={name}>{label}</label>
+            <div class="secret">
+              <input id={name} name={name} type="password" required minlength="8"
+                autocomplete={name === "current" ? "current-password" : "new-password"} />
+              <button type="button" data-eye aria-label="Show password"><i class="show-password"></i></button>
+            </div>
+            {name === "next" && <small>At least 8 characters</small>}
+          </div>
+        ))}
+        <p role="alert"></p>
+        <button class="primary">Save Password</button>
+      </div>
+    </template>
     <dialog aria-labelledby="dialog-title" aria-describedby="dialog-description">
       <form method="dialog">
         <article>

@@ -248,7 +248,7 @@ test("keeps existing notes and settings across reloads without server requests",
   await expect(page.locator("#title")).toHaveValue("Previous note");
   await expect(page.locator("body")).toHaveAttribute("data-theme", "dark");
   await page.click("header [data-go=settings]");
-  await expect(page.locator("#entries [data-setting]")).toHaveCount(2);
+  await expect(page.locator("#entries [data-setting]")).toHaveCount(3);
   await page.click("[data-setting=font]");
   await expect(page.locator("[value=NotoSerif]")).toBeChecked();
   await page.click("[value=Inter]");
@@ -365,4 +365,27 @@ test("the note list adapts to short phones and landscape tablets", async ({ page
     await expect(page.locator("nav")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
   }
+});
+
+test("changing a local password keeps the notebook and rejects the old password", async ({ page }) => {
+  await register(page);
+  await create(page, "Keep this notebook");
+  await page.click("header [data-go=settings]");
+  await page.click("[data-setting=password]");
+  await page.fill("[name=current]", "wrong-password");
+  await page.fill("[name=next]", "updated-password");
+  await page.fill("[name=confirm]", "updated-password");
+  await page.click(".password-fields .primary");
+  await expect(page.getByRole("alert")).toHaveText("Incorrect current password.");
+  await page.fill("[name=current]", "local-test-123");
+  await page.click(".password-fields .primary");
+  await expect(page.locator("#toast span")).toHaveText("Password changed.");
+  await page.click("[data-account=logout]");
+  await page.fill("[name=email]", "member@example.org");
+  await page.fill("[name=password]", "local-test-123");
+  await page.click("form .primary");
+  await expect(page.getByRole("alert")).toContainText("Incorrect");
+  await page.fill("[name=password]", "updated-password");
+  await page.click("form .primary");
+  await expect(page.locator(".card strong").first()).toHaveText("Keep this notebook");
 });
