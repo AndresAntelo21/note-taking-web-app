@@ -11,7 +11,7 @@ Crea, edita y archiva notas, organízalas por etiquetas y busca por título, con
 
 ## Desarrollo
 
-Ejecuta `npm ci` y después `npm run dev`. Abre http://localhost:4321 y conserva el mismo origen para acceder a tus notas locales. En la primera visita, el modo invitado usa las notas de ejemplo de `src/data.json`. Los cambios del invitado se guardan en el navegador en `notes-v1`.
+Ejecuta `npm ci` y después `npm run dev`. Abre http://localhost:4321 y conserva el mismo origen para acceder a tus notas locales. Inicia sesión o crea una cuenta local para acceder a las notas de ejemplo de `src/data.json`.
 
 ## Almacenamiento local
 

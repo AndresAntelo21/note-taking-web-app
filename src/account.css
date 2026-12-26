@@ -31,7 +31,7 @@
 .account a:hover {
   text-decoration: underline;
 }
-.account > a:first-child {
+.account-logo {
   display: block;
   width: 95px;
   height: 36px;

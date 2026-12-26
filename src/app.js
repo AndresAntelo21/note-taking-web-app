@@ -36,7 +36,7 @@ let notes = seed.notes,
   timer;
 let owner;
 try { owner = localStorage.getItem(sessionKey); } catch {}
-const storageKey = owner ? "notes-v1:" + owner : "notes-v1";
+const storageKey = "notes-v1:" + owner;
 window.addEventListener("storage", (event) => {
   if (!event.key || event.key === sessionKey) location.reload();
 });
@@ -212,16 +212,11 @@ function render() {
     $("#entries").innerHTML =
       row("sun", "Color Theme", setting === "color", "data-setting", "color") +
       row("font", "Font Theme", setting === "font", "data-setting", "font") +
-      (owner ? row("logout", "Logout", false, "data-account", "logout")
-        : row("lock", "Login", false, "data-account", "login") +
-          row("plus", "Sign Up", false, "data-account", "signup"));
-    document.querySelectorAll("[data-account]").forEach(button => {
-      button.onclick = () => {
-        const action = button.dataset.account;
-        if (action === "logout") localStorage.removeItem(sessionKey);
-        location.assign(action === "signup" ? "/signup" : "/login");
-      };
-    });
+      row("logout", "Logout", false, "data-account", "logout");
+    $("[data-account]").onclick = () => {
+      localStorage.removeItem(sessionKey);
+      location.replace("/login");
+    };
     preferences();
     return;
   }
