@@ -274,9 +274,11 @@ function render() {
           ) +
           "<hr>" +
           row("logout", "Logout", false, "data-account", "logout")
-        : "<hr>" +
-          row("lock", "Login", false, "data-account", "login") +
-          row("plus", "Sign Up", false, "data-account", "signup"));
+        : body.hasAttribute("data-guest-only")
+          ? "<hr><p>Guest mode · Notes are saved in this browser.</p>"
+          : "<hr>" +
+            row("lock", "Login", false, "data-account", "login") +
+            row("plus", "Sign Up", false, "data-account", "signup"));
     preferences();
     return;
   }

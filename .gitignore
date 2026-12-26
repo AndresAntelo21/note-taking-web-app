@@ -13,3 +13,4 @@ NOTES_DATA_DIR/
 *.pem
 *.fig
 *.zip
+.vercel/

@@ -36,3 +36,8 @@ Define las variables en el entorno del proceso antes de iniciar Node. En PowerSh
 `npm run build` genera la aplicación. `npm start` inicia la compilación de producción.
 
 Las animaciones respetan la opción del sistema de reducir movimiento. Las pruebas cubren notas, temas, sesiones, contraseñas, protección de ediciones y medidas de referencia del diseño.
+## Despliegue en Vercel
+
+Usa el preset Astro, el directorio raíz del repositorio y las opciones predeterminadas de compilación y salida. El adaptador de Vercel se selecciona con `VERCEL=1`. La ejecución local mantiene el adaptador de Node.
+
+Sin base de datos, Vercel ofrece el modo invitado. Las notas se guardan en el navegador y no se sincronizan entre dispositivos. Para habilitar las cuentas configura una base PostgreSQL dedicada mediante `DATABASE_URL` o `POSTGRES_URL`, un secreto aleatorio de al menos 32 bytes en `BETTER_AUTH_SECRET` y el origen HTTPS en `BETTER_AUTH_URL`. Vuelve a desplegar para aplicar los cambios. El usuario de PostgreSQL necesita permisos para crear las tablas durante la inicialización. La base SQLite local no se transfiere a Vercel.

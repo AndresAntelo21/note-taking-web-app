@@ -1,7 +1,7 @@
 ﻿---
 import "../style.css";
 import "../account.css";
-import { googleEnabled, mailEnabled } from "../server/accounts.js";
+import { auth, googleEnabled, mailEnabled } from "../server/accounts.js";
 const screens = {
   login: ["Welcome to Notes", "Please log in to continue", "Login"],
   signup: [
@@ -100,9 +100,14 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
               </label>
             ),
           )}
-        <p role="alert"></p>
+        <p role="alert">
+          {!auth && (
+            <a href="/">Accounts are unavailable. Continue in guest mode.</a>
+          )}
+        </p>
         <button
           class="primary"
+          disabled={!auth}
           aria-disabled={forgot && !mailEnabled ? "true" : undefined}
           title={
             forgot && !mailEnabled
@@ -119,7 +124,7 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
             Or {login ? "log in" : "sign up"} with:
             <button
               id="google"
-              disabled={!googleEnabled}
+              disabled={!auth || !googleEnabled}
               title={
                 googleEnabled ? "Google" : "Google sign-in is not configured"
               }

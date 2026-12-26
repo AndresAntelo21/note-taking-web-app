@@ -1,4 +1,4 @@
-﻿import { auth, db } from "../../server/accounts.js";
+﻿import { auth, saveNotebook } from "../../server/accounts.js";
 const valid = (n) =>
   n &&
   typeof n.title === "string" &&
@@ -12,6 +12,7 @@ const valid = (n) =>
 export async function PUT({ request }) {
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return new Response(null, { status: 415 });
+  if (!auth) return new Response(null, { status: 503 });
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session) return new Response(null, { status: 401 });
   const { owner, version, notes, theme, font } =
@@ -27,15 +28,6 @@ export async function PUT({ request }) {
   )
     return new Response(null, { status: 400 });
   const data = JSON.stringify({ notes, theme, font });
-  const result =
-    version === 0
-      ? db
-          .prepare("INSERT OR IGNORE INTO notebooks VALUES(?,1,?)")
-          .run(owner, data)
-      : db
-          .prepare(
-            "UPDATE notebooks SET data=?, version=version+1 WHERE owner=? AND version=?",
-          )
-          .run(data, owner, version);
-  return new Response(null, { status: result.changes ? 204 : 409 });
+  const saved = await saveNotebook(owner, version, data);
+  return new Response(null, { status: saved ? 204 : 409 });
 }
