@@ -121,23 +121,38 @@ button:disabled {
   min-width: 0;
   min-height: 560px;
 }
-.fields input[type="email"] { height: 42px; }
+.fields input[type="email"] {
+  height: 42px;
+}
 .fields input:focus-visible,
 .password-fields input:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
-.fields input[aria-invalid="true"] { border-color: var(--error, #bb2337); }
-.fields .email-error { color: var(--error, #bb2337); }
-body[data-theme="dark"] { --error: #ff8995; }
+.fields input[aria-invalid="true"] {
+  border-color: var(--error, #bb2337);
+}
+.fields .email-error {
+  color: var(--error, #bb2337);
+}
+body[data-theme="dark"] {
+  --error: #ff8995;
+}
 @media (prefers-color-scheme: dark) {
-  body[data-theme="system"] { --error: #ff8995; }
+  body[data-theme="system"] {
+    --error: #ff8995;
+  }
 }
 @media (min-width: 601px) and (max-width: 1024px) {
-  .account { max-width: 522px; padding-inline: 32px; }
+  .account {
+    max-width: 522px;
+    padding-inline: 32px;
+  }
 }
 @media (max-width: 600px) {
-  .account { padding: 40px 16px; }
+  .account {
+    padding: 40px 16px;
+  }
 }
 .password-fields {
   display: grid;
@@ -157,4 +172,6 @@ body[data-theme="dark"] { --error: #ff8995; }
   margin: 0;
   padding-right: 48px;
 }
-.password-fields .primary { justify-self: end; }
+.password-fields .primary {
+  justify-self: end;
+}

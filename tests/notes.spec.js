@@ -149,7 +149,12 @@ test("mobile tags, draft and settings match the light frames", async ({
   await page.click(".controls [data-back]");
   await page.click("nav [data-go=settings]");
   await page.click("[data-setting=color]");
-  await expectFrame(page.locator("#preferences>label").first(), { x: 16, y: 185, width: 343, height: 72 });
+  await expectFrame(page.locator("#preferences>label").first(), {
+    x: 16,
+    y: 185,
+    width: 343,
+    height: 72,
+  });
 });
 test("mobile lists scroll independently and keep the create button accessible", async ({
   page,
@@ -257,17 +262,24 @@ test("keeps existing notes and settings across reloads without server requests",
   await expect(page.locator("#title")).toHaveValue("Previous note");
   expect(
     await page.evaluate(
-      () => JSON.parse(localStorage.getItem("notes-v1:" + localStorage.getItem("notes-active"))).font,
+      () =>
+        JSON.parse(
+          localStorage.getItem(
+            "notes-v1:" + localStorage.getItem("notes-active"),
+          ),
+        ).font,
     ),
   ).toBe("Inter");
   expect(requests).toEqual([]);
 });
-test("local signup, logout and login keep profiles separate", async ({page}) => {
+test("local signup, logout and login keep profiles separate", async ({
+  page,
+}) => {
   await register(page);
   await create(page, "First account");
   async function settings(action) {
     await page.click("header [data-go=settings]");
-    await page.click("[data-account="+action+"]");
+    await page.click("[data-account=" + action + "]");
   }
   async function submit(password) {
     await page.fill("[name=email]", "test@example.org");
@@ -315,20 +327,26 @@ test("signup reports missing and incomplete credentials", async ({ page }) => {
   await expect(page).toHaveURL(/signup\/?$/);
 });
 
-test("edit an existing note and search its title, tags and body independently", async ({ page }) => {
+test("edit an existing note and search its title, tags and body independently", async ({
+  page,
+}) => {
   await register(page);
   await page.fill("#title", "Lighthouse itinerary");
   await page.fill("#tags", "Coastline");
   await page.fill("#content", "Pack binoculars");
   await page.click("#editor .primary");
-  await expect(page.locator(".card strong").first()).toHaveText("Lighthouse itinerary");
+  await expect(page.locator(".card strong").first()).toHaveText(
+    "Lighthouse itinerary",
+  );
   await page.reload();
   await expect(page.locator("#title")).toHaveValue("Lighthouse itinerary");
   await expect(page.locator("#content")).toHaveValue("Pack binoculars");
   for (const term of ["lighthouse", "coastline", "binoculars"]) {
     await page.fill("input[type=search]", term);
     await expect(page.locator(".card")).toHaveCount(1);
-    await expect(page.locator(".card strong")).toHaveText("Lighthouse itinerary");
+    await expect(page.locator(".card strong")).toHaveText(
+      "Lighthouse itinerary",
+    );
   }
 });
 
@@ -351,23 +369,35 @@ test("create and save a note with the keyboard", async ({ page }) => {
   await key("Tab");
   await expect(page.locator("#editor .primary")).toBeFocused();
   await key("Enter");
-  await expect(page.locator(".card strong").first()).toHaveText("Keyboard note");
+  await expect(page.locator(".card strong").first()).toHaveText(
+    "Keyboard note",
+  );
 });
 
-test("the note list adapts to short phones and landscape tablets", async ({ page }) => {
+test("the note list adapts to short phones and landscape tablets", async ({
+  page,
+}) => {
   await register(page);
-  for (const [width, height] of [[320, 480], [844, 390], [768, 1100]]) {
+  for (const [width, height] of [
+    [320, 480],
+    [844, 390],
+    [768, 1100],
+  ]) {
     await page.setViewportSize({ width, height });
     const list = page.locator("#entries");
     await expect(list).toBeVisible();
-    await list.evaluate(el => el.scrollTop = el.scrollHeight);
+    await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
     await expect(page.locator(".card").last()).toBeInViewport();
     await expect(page.locator("nav")).toBeInViewport();
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBeLessThanOrEqual(height);
   }
 });
 
-test("changing a local password keeps the notebook and rejects the old password", async ({ page }) => {
+test("changing a local password keeps the notebook and rejects the old password", async ({
+  page,
+}) => {
   await register(page);
   await create(page, "Keep this notebook");
   await page.click("header [data-go=settings]");
@@ -376,7 +406,9 @@ test("changing a local password keeps the notebook and rejects the old password"
   await page.fill("[name=next]", "updated-password");
   await page.fill("[name=confirm]", "updated-password");
   await page.click(".password-fields .primary");
-  await expect(page.getByRole("alert")).toHaveText("Incorrect current password.");
+  await expect(page.getByRole("alert")).toHaveText(
+    "Incorrect current password.",
+  );
   await page.fill("[name=current]", "local-test-123");
   await page.click(".password-fields .primary");
   await expect(page.locator("#toast span")).toHaveText("Password changed.");
@@ -387,22 +419,47 @@ test("changing a local password keeps the notebook and rejects the old password"
   await expect(page.getByRole("alert")).toContainText("Incorrect");
   await page.fill("[name=password]", "updated-password");
   await page.click("form .primary");
-  await expect(page.locator(".card strong").first()).toHaveText("Keep this notebook");
+  await expect(page.locator(".card strong").first()).toHaveText(
+    "Keep this notebook",
+  );
 });
 
 test("invalid notebook data survives a failed save", async ({ page }) => {
   await register(page);
-  const key = await page.evaluate(() => "notes-v1:" + localStorage.getItem("notes-active"));
-  const raw = JSON.stringify({ notes: [{ title: "Original", content: "Keep", tags: [], isArchived: false, lastEdited: "invalid" }] });
-  await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [key, raw]);
+  const key = await page.evaluate(
+    () => "notes-v1:" + localStorage.getItem("notes-active"),
+  );
+  const raw = JSON.stringify({
+    notes: [
+      {
+        title: "Original",
+        content: "Keep",
+        tags: [],
+        isArchived: false,
+        lastEdited: "invalid",
+      },
+    ],
+  });
+  await page.evaluate(
+    ([key, raw]) => localStorage.setItem(key, raw),
+    [key, raw],
+  );
   await page.reload();
-  await expect(page.locator("#toast span")).toContainText("original data is untouched");
+  await expect(page.locator("#toast span")).toContainText(
+    "original data is untouched",
+  );
   await create(page, "Temporary note");
-  await expect(page.locator("#toast span")).toContainText("Storage unavailable");
-  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
+  await expect(page.locator("#toast span")).toContainText(
+    "Storage unavailable",
+  );
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+    raw,
+  );
 });
 
-test("required note fields reject empty and whitespace-only values", async ({page}) => {
+test("required note fields reject empty and whitespace-only values", async ({
+  page,
+}) => {
   await register(page);
   await page.click("#create");
   const save = page.locator("#editor .primary");
@@ -410,11 +467,15 @@ test("required note fields reject empty and whitespace-only values", async ({pag
   await expect(page.locator("#title")).toBeFocused();
   await page.fill("#title", "   ");
   await save.click();
-  expect(await page.locator("#title").evaluate(el => el.validationMessage)).toBe("Enter a title.");
+  expect(
+    await page.locator("#title").evaluate((el) => el.validationMessage),
+  ).toBe("Enter a title.");
   await page.fill("#title", "Valid title");
   await page.fill("#content", "   ");
   await save.click();
   await expect(page.locator("#content")).toBeFocused();
-  expect(await page.locator("#content").evaluate(el => el.validationMessage)).toBe("Enter note content.");
+  expect(
+    await page.locator("#content").evaluate((el) => el.validationMessage),
+  ).toBe("Enter note content.");
   await expect(page.locator(".draft")).toBeVisible();
 });

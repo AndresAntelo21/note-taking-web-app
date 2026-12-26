@@ -1036,7 +1036,8 @@ i.info {
     padding-inline: 32px;
     max-width: 744px;
   }
-  body[data-theme="dark"][data-mode="search"]:has(.empty) :is(header, .notes-panel) {
+  body[data-theme="dark"][data-mode="search"]:has(.empty)
+    :is(header, .notes-panel) {
     padding-right: max(32px, calc(100% - 712px));
   }
   body[data-theme="light"] dialog[data-action="archive"] {
@@ -1178,7 +1179,9 @@ i.info {
     line-height: 29px;
     min-height: 29px;
   }
-  body[data-theme="dark"] .note-editor:has(.note-title:placeholder-shown) .controls {
+  body[data-theme="dark"]
+    .note-editor:has(.note-title:placeholder-shown)
+    .controls {
     padding-bottom: 15px;
   }
   body[data-theme="dark"].detail:not([data-mode="settings"]) .notes-panel {
@@ -1229,11 +1232,15 @@ i.info {
     header {
     padding-top: 44px;
   }
-  body[data-theme="dark"][data-mode="search"].detail:has(.note-status:not([hidden]))
+  body[data-theme="dark"][data-mode="search"].detail:has(
+      .note-status:not([hidden])
+    )
     aside {
     margin-bottom: 3px;
   }
-  body[data-theme="dark"][data-mode="search"].detail:has(.note-status:not([hidden]))
+  body[data-theme="dark"][data-mode="search"].detail:has(
+      .note-status:not([hidden])
+    )
     .controls {
     position: fixed;
     inset: 0 0 auto;

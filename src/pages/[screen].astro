@@ -1,7 +1,9 @@
 ﻿---
 import "../styles/style.css";
 import "../styles/account.css";
-export function getStaticPaths() { return ["login", "signup"].map(screen => ({params: {screen}})); }
+export function getStaticPaths() {
+  return ["login", "signup"].map((screen) => ({ params: { screen } }));
+}
 const screens = {
   login: ["Welcome to Notes", "Please log in to continue", "Login"],
   signup: [
@@ -31,55 +33,61 @@ const login = screen === "login";
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body class="auth grid grid-cols-1 place-items-center min-h-dvh px-4 py-6" data-theme="system" data-screen={screen}>
+  <body
+    class="auth grid grid-cols-1 place-items-center min-h-dvh px-4 py-6"
+    data-theme="system"
+    data-screen={screen}
+  >
     <main class="account w-full max-w-[540px] rounded-xl bg-paper p-12 text-center text-muted overflow-visible">
       <div class="mx-auto mb-4 h-9 w-[95px]">
         <img width="95" height="28" src="/images/logo.svg" alt="Notes" />
       </div>
       <h1>{heading}</h1>
       <p>{description}</p>
-      <p class="text-xs">Local demo only. Use a test password. Anyone with access to this browser can read your notes.</p>
+      <p class="text-xs">
+        Local demo only. Use a test password. Anyone with access to this browser
+        can read your notes.
+      </p>
       <form class="fields grid gap-4 pt-6 text-left text-ink" method="post">
-
-          <label>
-            Email Address
-            <input
-              type="email"
-              autocomplete="email"
-              placeholder="email@example.com"
-              required
-              name="email"
-              aria-describedby="email-error"
-              pattern=".+@.+[.].+"
-            />
-            <small class="email-error" id="email-error" hidden>
-              <i class="info"></i>Please enter a valid email address.
-            </small>
-          </label>
+        <label>
+          Email Address
+          <input
+            type="email"
+            autocomplete="email"
+            placeholder="email@example.com"
+            required
+            name="email"
+            aria-describedby="email-error"
+            pattern=".+@.+[.].+"
+          />
+          <small class="email-error" id="email-error" hidden>
+            <i class="info"></i>Please enter a valid email address.
+          </small>
+        </label>
         <div class="password-group">
-                <label for="password">Password</label>
-                <span class="secret">
-                  <input
-                    type="password"
-                    required
-                    id="password" name="password" aria-describedby="password-error"
-                    autocomplete={login ? "current-password" : "new-password"}
-                    minlength="8"
-                  />
-                  <button type="button" data-eye aria-label="Show password">
-                    <i class="show-password"></i>
-                  </button>
-                </span>
-                {!login && (
-                  <small>
-                    <i class="info"></i>At least 8 characters
-                  </small>
-                )}
-              </div>
+          <label for="password">Password</label>
+          <span class="secret">
+            <input
+              type="password"
+              required
+              id="password"
+              name="password"
+              aria-describedby="password-error"
+              autocomplete={login ? "current-password" : "new-password"}
+              minlength="8"
+            />
+            <button type="button" data-eye aria-label="Show password">
+              <i class="show-password"></i>
+            </button>
+          </span>
+          {!login && (
+            <small>
+              <i class="info"></i>At least 8 characters
+            </small>
+          )}
+        </div>
         <p id="password-error" role="alert"></p>
-        <button class="primary">
-          {action}
-        </button>
+        <button class="primary">{action}</button>
       </form>
       {(login || screen === "signup") && (
         <>

@@ -52,7 +52,11 @@ const nav = [
       </button>
     </header>
     <section aria-label="Notebook" id="list" class="notes-panel">
-      <button id="create" class="create-note primary" aria-label="Create New Note">
+      <button
+        id="create"
+        class="create-note primary"
+        aria-label="Create New Note"
+      >
         +<span> Create New Note</span>
       </button>
       <div class="list-viewport">
@@ -62,7 +66,12 @@ const nav = [
       </div>
     </section>
     <main>
-      <form aria-label="Note editor" id="editor" class="note-editor" tabindex="-1">
+      <form
+        aria-label="Note editor"
+        id="editor"
+        class="note-editor"
+        tabindex="-1"
+      >
         <div class="mobile controls">
           <button type="button" data-back>
             <i class="arrow-left"></i>Go Back
@@ -73,7 +82,8 @@ const nav = [
         </div>
         <textarea
           rows="1"
-          id="title" class="note-title"
+          id="title"
+          class="note-title"
           required
           aria-label="Title"
           placeholder="Enter a title…"
@@ -85,7 +95,8 @@ const nav = [
             </span>
             <textarea
               rows="1"
-              id="tags" class="note-tags"
+              id="tags"
+              class="note-tags"
               aria-label="Tags"
               placeholder="Add tags separated by commas (e.g. Work, Planning)"
             ></textarea>
@@ -104,7 +115,8 @@ const nav = [
           </div>
         </div>
         <textarea
-          id="content" class="note-content"
+          id="content"
+          class="note-content"
           aria-label="Note content"
           required
           placeholder="Start typing your note here…"
@@ -128,7 +140,9 @@ const nav = [
       </nav>
     </div>
     <template id="password-template">
-      <button type="button" class="mobile" data-back><i class="arrow-left"></i>Settings</button>
+      <button type="button" class="mobile" data-back>
+        <i class="arrow-left"></i>Settings
+      </button>
       <h2>Change Password</h2>
       <div class="password-fields">
         {[
@@ -139,9 +153,19 @@ const nav = [
           <div>
             <label for={name}>{label}</label>
             <div class="secret">
-              <input id={name} name={name} type="password" required minlength="8"
-                autocomplete={name === "current" ? "current-password" : "new-password"} />
-              <button type="button" data-eye aria-label="Show password"><i class="show-password"></i></button>
+              <input
+                id={name}
+                name={name}
+                type="password"
+                required
+                minlength="8"
+                autocomplete={
+                  name === "current" ? "current-password" : "new-password"
+                }
+              />
+              <button type="button" data-eye aria-label="Show password">
+                <i class="show-password"></i>
+              </button>
             </div>
             {name === "next" && <small>At least 8 characters</small>}
           </div>
@@ -150,7 +174,10 @@ const nav = [
         <button class="primary">Save Password</button>
       </div>
     </template>
-    <dialog aria-labelledby="dialog-title" aria-describedby="dialog-description">
+    <dialog
+      aria-labelledby="dialog-title"
+      aria-describedby="dialog-description"
+    >
       <form method="dialog">
         <article>
           <div id="badge" class="dialog-badge"></div>

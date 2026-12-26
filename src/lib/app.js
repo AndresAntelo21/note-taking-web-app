@@ -54,7 +54,9 @@ try {
 } catch {
   storageKey = undefined;
   notes = [];
-  notify("Unable to read saved notes. Your original data is untouched. Changes are temporary.");
+  notify(
+    "Unable to read saved notes. Your original data is untouched. Changes are temporary.",
+  );
   clearTimeout(timer);
 }
 function persist(message) {
@@ -134,7 +136,11 @@ prefs.onsubmit = async (e) => {
     const error = prefs.querySelector('[role="alert"]');
     submit.disabled = true;
     try {
-      await changePassword(fields.get("current"), fields.get("next"), fields.get("confirm"));
+      await changePassword(
+        fields.get("current"),
+        fields.get("next"),
+        fields.get("confirm"),
+      );
       if (submit.isConnected) prefs.reset();
       notify("Password changed.");
     } catch (err) {
@@ -180,13 +186,11 @@ function render() {
     row("archive", "Archived Notes", mode === "archive") +
     "<hr><h3>Tags</h3>" +
     tagRows;
-  document
-    .querySelectorAll("nav button")
-    .forEach((button) => {
-      const active = button.dataset.go === (browsing ? "tag" : mode);
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-current", String(active));
-    });
+  document.querySelectorAll("nav button").forEach((button) => {
+    const active = button.dataset.go === (browsing ? "tag" : mode);
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", String(active));
+  });
   $("#create").hidden = settings;
   prefs.hidden = !settings;
   editor.hidden =
@@ -196,7 +200,13 @@ function render() {
     $("#entries").innerHTML =
       row("sun", "Color Theme", setting === "color", "data-setting", "color") +
       row("font", "Font Theme", setting === "font", "data-setting", "font") +
-      row("lock", "Change Password", setting === "password", "data-setting", "password") +
+      row(
+        "lock",
+        "Change Password",
+        setting === "password",
+        "data-setting",
+        "password",
+      ) +
       row("logout", "Logout", false, "data-account", "logout");
     $("[data-account]").onclick = () => {
       localStorage.removeItem(sessionKey);
