@@ -31,9 +31,18 @@ Ejecuta `npm ci` y después `npm run dev`. Abre http://localhost:4321 y conserva
 
 ## Almacenamiento local
 
-La página inicial permite iniciar sesión o registrarse. En Settings puedes cerrar la sesión. Cada perfil guarda sus notas y preferencias por separado en localStorage. Las contraseñas se verifican con PBKDF2 y una sal aleatoria. Los perfiles locales no protegen los datos frente a quien tenga acceso al navegador. No hay sincronización ni recuperación por correo. Borrar los datos del sitio elimina cuentas y notas.
+La página inicial permite iniciar sesión o registrarse. En Settings puedes cerrar la sesión o usar Change Password. Para cambiar la contraseña, introduce la actual y confirma la nueva. El identificador del cuaderno se mantiene al renovar la sal de la contraseña. Cada perfil guarda sus notas y preferencias por separado en localStorage. Las contraseñas se verifican con PBKDF2 y una sal aleatoria. Los perfiles locales no protegen los datos frente a quien tenga acceso al navegador. No hay sincronización ni recuperación por correo. Borrar los datos del sitio elimina cuentas y notas.
+
+Si falla la lectura de un cuaderno, la aplicación muestra una advertencia y desactiva la escritura en ese cuaderno para conservar el original. Los cambios temporales se pierden al recargar.
+
+## Arquitectura
+
+Las rutas de Astro están en [src/pages](src/pages). El [controlador](src/lib/app.js) coordina la vista con los módulos de [almacenamiento](src/lib/storage.js), [filtrado](src/lib/selectors.js), [navegación](src/lib/navigation.js) y [presentación](src/lib/render.js). Los [estilos](src/styles) comparten variables de tema entre las páginas.
 
 ## Pruebas y despliegue
+
+- `npm run format:check` verifica el formato de las páginas Astro, scripts, estilos y pruebas.
+- `npx playwright test accessibility` ejecuta axe sobre inicio de sesión, registro, notas, confirmación de borrado, ajustes, cambio de contraseña y la vista móvil oscura. El análisis automático complementa las pruebas de teclado y requiere revisión manual con lectores de pantalla.
 
 - `npm test` compila y ejecuta Playwright contra la versión estática. En Windows usa Edge. En otros sistemas instala Chromium con `npx playwright install chromium`.
 - `npm run build` genera el sitio en `dist/`.
