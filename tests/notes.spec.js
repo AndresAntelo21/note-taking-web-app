@@ -401,3 +401,20 @@ test("invalid notebook data survives a failed save", async ({ page }) => {
   await expect(page.locator("#toast span")).toContainText("Storage unavailable");
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
 });
+
+test("required note fields reject empty and whitespace-only values", async ({page}) => {
+  await register(page);
+  await page.click("#create");
+  const save = page.locator("#editor .primary");
+  await save.click();
+  await expect(page.locator("#title")).toBeFocused();
+  await page.fill("#title", "   ");
+  await save.click();
+  expect(await page.locator("#title").evaluate(el => el.validationMessage)).toBe("Enter a title.");
+  await page.fill("#title", "Valid title");
+  await page.fill("#content", "   ");
+  await save.click();
+  await expect(page.locator("#content")).toBeFocused();
+  expect(await page.locator("#content").evaluate(el => el.validationMessage)).toBe("Enter note content.");
+  await expect(page.locator(".draft")).toBeVisible();
+});

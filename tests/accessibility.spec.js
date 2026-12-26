@@ -25,6 +25,9 @@ test("WCAG checks for accounts, notebook, dialogs and preferences", async ({ pag
   await page.keyboard.press("Escape");
   await page.click("header [data-go=settings]");
   await audit("Settings");
+  await page.click("[data-setting=password]");
+  await audit("Password");
+  await page.click("[data-setting=color]");
   await page.click("[value=dark]");
   await page.click("#preferences .primary");
   await page.setViewportSize({width:375,height:667});
