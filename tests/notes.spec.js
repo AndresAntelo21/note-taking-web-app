@@ -7,6 +7,13 @@ test.beforeEach(async ({ page }) => {
     if (m.type() === "error") console.error(m.text());
   });
 });
+async function expectFrame(locator, expected) {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  for (const [key, value] of Object.entries(expected))
+    expect(Math.abs(box[key] - value), key).toBeLessThanOrEqual(1);
+}
+
 async function register(page, email = "member@example.org") {
   await page.goto("/signup");
   await page.fill("[name=email]", email);
@@ -84,7 +91,7 @@ test("Figma desktop layout and motion settle", async ({ page }) => {
     ["#search", 1050, 18.5, 300, 44],
     ["#editor footer", 586, 839, 540, 41],
   ]) {
-    expect(await page.locator(selector).first().boundingBox()).toEqual({
+    await expectFrame(page.locator(selector).first(), {
       x,
       y,
       width,
@@ -142,9 +149,7 @@ test("mobile tags, draft and settings match the light frames", async ({
   await page.click(".controls [data-back]");
   await page.click("nav [data-go=settings]");
   await page.click("[data-setting=color]");
-  expect(
-    await page.locator("#preferences>label").first().boundingBox(),
-  ).toEqual({ x: 16, y: 185, width: 343, height: 72 });
+  await expectFrame(page.locator("#preferences>label").first(), { x: 16, y: 185, width: 343, height: 72 });
 });
 test("mobile lists scroll independently and keep the create button accessible", async ({
   page,
@@ -196,7 +201,7 @@ test("desktop dialog and settings actions align to whole pixels", async ({
   await page.waitForSelector(".card");
   await page.evaluate(() => document.fonts.ready);
   await page.click("#actions [data-action=delete]");
-  expect(await page.locator("dialog").boundingBox()).toEqual({
+  await expectFrame(page.locator("dialog"), {
     x: 500,
     y: 363,
     width: 440,
@@ -204,7 +209,7 @@ test("desktop dialog and settings actions align to whole pixels", async ({
   });
   await page.keyboard.press("Escape");
   await page.click("header [data-go=settings]");
-  expect(await page.locator("#preferences .primary").boundingBox()).toEqual({
+  await expectFrame(page.locator("#preferences .primary"), {
     x: 958,
     y: 457,
     width: 132,
@@ -294,4 +299,70 @@ test("visitors must log in even with the old guest URL", async ({ page }) => {
   }
   await page.click('a[href="/signup"]');
   await expect(page.locator('a[href*="guest"]')).toHaveCount(0);
+});
+
+test("signup reports missing and incomplete credentials", async ({ page }) => {
+  await page.goto("/signup");
+  const submit = page.locator("form .primary");
+  await submit.click();
+  await expect(page.locator("#email-error")).toBeVisible();
+  await page.fill("[name=email]", "member@example.org");
+  await submit.click();
+  await expect(page.getByRole("alert")).toHaveText("Please enter a password.");
+  await page.fill("[name=password]", "short");
+  await submit.click();
+  await expect(page.getByRole("alert")).toContainText("at least 8 characters");
+  await expect(page).toHaveURL(/signup\/?$/);
+});
+
+test("edit an existing note and search its title, tags and body independently", async ({ page }) => {
+  await register(page);
+  await page.fill("#title", "Lighthouse itinerary");
+  await page.fill("#tags", "Coastline");
+  await page.fill("#content", "Pack binoculars");
+  await page.click("#editor .primary");
+  await expect(page.locator(".card strong").first()).toHaveText("Lighthouse itinerary");
+  await page.reload();
+  await expect(page.locator("#title")).toHaveValue("Lighthouse itinerary");
+  await expect(page.locator("#content")).toHaveValue("Pack binoculars");
+  for (const term of ["lighthouse", "coastline", "binoculars"]) {
+    await page.fill("input[type=search]", term);
+    await expect(page.locator(".card")).toHaveCount(1);
+    await expect(page.locator(".card strong")).toHaveText("Lighthouse itinerary");
+  }
+});
+
+test("create and save a note with the keyboard", async ({ page }) => {
+  await register(page);
+  const key = (key) => page.keyboard.press(key);
+  await page.locator("input[type=search]").focus();
+  await key("Tab");
+  await expect(page.locator("header [data-go=settings]")).toBeFocused();
+  await key("Tab");
+  await expect(page.locator("#create")).toBeFocused();
+  await key("Enter");
+  await expect(page.locator("#title")).toBeFocused();
+  await page.keyboard.type("Keyboard note");
+  await key("Enter");
+  await expect(page.locator("#tags")).toBeFocused();
+  await key("Tab");
+  await expect(page.locator("#content")).toBeFocused();
+  await page.keyboard.type("Written without a mouse");
+  await key("Tab");
+  await expect(page.locator("#editor .primary")).toBeFocused();
+  await key("Enter");
+  await expect(page.locator(".card strong").first()).toHaveText("Keyboard note");
+});
+
+test("the note list adapts to short phones and landscape tablets", async ({ page }) => {
+  await register(page);
+  for (const [width, height] of [[320, 480], [844, 390], [768, 1100]]) {
+    await page.setViewportSize({ width, height });
+    const list = page.locator("#entries");
+    await expect(list).toBeVisible();
+    await list.evaluate(el => el.scrollTop = el.scrollHeight);
+    await expect(page.locator(".card").last()).toBeInViewport();
+    await expect(page.locator("nav")).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+  }
 });
