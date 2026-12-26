@@ -52,7 +52,10 @@ try {
   storageKey = notebookKey();
   ({ notes, theme, font } = loadNotebook(storageKey, { notes, theme, font }));
 } catch {
-  notify("Unable to read saved notes.");
+  storageKey = undefined;
+  notes = [];
+  notify("Unable to read saved notes. Your original data is untouched. Changes are temporary.");
+  clearTimeout(timer);
 }
 function persist(message) {
   try {

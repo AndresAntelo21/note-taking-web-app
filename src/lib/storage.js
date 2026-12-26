@@ -7,15 +7,19 @@ export function notebookKey() {
 }
 
 export function loadNotebook(storageKey, { notes, theme, font }) {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved) {
+  const raw = localStorage.getItem(storageKey);
+  if (raw !== null) {
+    const saved = JSON.parse(raw);
     if (
-      !Array.isArray(saved.notes) ||
+      !Array.isArray(saved?.notes) ||
       !saved.notes.every(
         (n) =>
           n &&
           typeof n.title === "string" &&
           typeof n.content === "string" &&
+          typeof n.isArchived === "boolean" &&
+          typeof n.lastEdited === "string" &&
+          Number.isFinite(Date.parse(n.lastEdited)) &&
           Array.isArray(n.tags) &&
           n.tags.every((t) => typeof t === "string"),
       )

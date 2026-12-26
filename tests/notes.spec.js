@@ -389,3 +389,15 @@ test("changing a local password keeps the notebook and rejects the old password"
   await page.click("form .primary");
   await expect(page.locator(".card strong").first()).toHaveText("Keep this notebook");
 });
+
+test("invalid notebook data survives a failed save", async ({ page }) => {
+  await register(page);
+  const key = await page.evaluate(() => "notes-v1:" + localStorage.getItem("notes-active"));
+  const raw = JSON.stringify({ notes: [{ title: "Original", content: "Keep", tags: [], isArchived: false, lastEdited: "invalid" }] });
+  await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [key, raw]);
+  await page.reload();
+  await expect(page.locator("#toast span")).toContainText("original data is untouched");
+  await create(page, "Temporary note");
+  await expect(page.locator("#toast span")).toContainText("Storage unavailable");
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
+});
